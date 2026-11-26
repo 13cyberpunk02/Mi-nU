@@ -68,5 +68,5 @@ try {
   Check 'about a megabit a second or less' ($v.size * 8 / $len -lt 1400000)
   Check 'own video message in the chat' (WHas "Видеосообщение, 0:0$($v.durationSeconds)" 5)
   Check 'sent file removed from outgoing' (Until { @(Get-ChildItem $outgoing -Filter *.mp4 -ErrorAction SilentlyContinue).Count -eq 0 } 5)
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

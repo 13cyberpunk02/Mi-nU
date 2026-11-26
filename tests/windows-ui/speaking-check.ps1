@@ -31,6 +31,6 @@ try {
   Check 'someone marked as talking during the tone' ($seen.Count -gt 0)
   Check 'marks go away once quiet' (Until { (Marks).Count -eq 0 } 10)
   if (W 'CallHangUp' 1) { WClick 'CallHangUp' }
-} catch { $script:fail++; "ERROR: $_" } finally { Start-Sleep 2; if ($proc -and -not $proc.HasExited) { $proc.Kill() }; if (-not $peer.HasExited) { $peer.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { Start-Sleep 2; if ($proc -and -not $proc.HasExited) { $proc.Kill() }; if (-not $peer.HasExited) { $peer.Kill() } }
 Summary
 '--- peer:'; Get-Content "$work\peer.log" -ErrorAction SilentlyContinue

@@ -54,5 +54,19 @@ try {
   $theirs=($photos | ForEach-Object { Rect $_ } | Sort-Object X | Select-Object -First 1)
   "  bob's photo $([int]$theirs.X) $([int]$theirs.Width)x$([int]$theirs.Height)"
   Check 'bob''s photo at least 200 wide, on the left' ($theirs.Width -ge 198 -and $theirs.X -lt $mid)
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+
+  "=== a long chat opens at its end"
+  # Photos measure themselves after they appear, pushing the end further down while the chat opens.
+  $carol = "ly_carol_$tag"; $null = Register $carol 'Carol Ly'
+  $long = Invoke-RestMethod -Method Post -Headers @{Authorization="Bearer $($a.token)"} "$api/api/chats/direct" -ContentType 'application/json' -Body (@{userId=(Invoke-RestMethod -Method Post "$api/api/auth/login" -ContentType 'application/json' -Body (@{userName=$carol;password=$pw}|ConvertTo-Json)).user.id}|ConvertTo-Json)
+  foreach ($i in 1..30) { $null = & $sender $api $carol $pw $long.id $(if ($i % 4 -eq 0) { "photo:$assets\big.jpg" } else { "line $i of a long chat" }) }
+  $null = & $sender $api $carol $pw $long.id "last_$tag"
+  WSelectItem 'Carol Ly'
+  $null = Until { [bool](W 'ChatMessages' 1) } 5; Start-Sleep 3
+  $list = Rect (W 'ChatMessages')
+  $last = (W 'ChatMessages').FindAll($T::Descendants, $All) | Where-Object { $_.Current.Name -eq "last_$tag" } | Select-Object -First 1
+  $r = if ($last) { Rect $last } else { $null }
+  "  list $([int]$list.Y)..$([int]$list.Bottom); last message at $(if ($r -and -not $r.IsEmpty) { [int]$r.Y } else { 'off screen' })"
+  Check 'the last message is in view without scrolling' ($r -and -not $r.IsEmpty -and $r.Y -ge $list.Y -and $r.Bottom -le $list.Bottom + 2)
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

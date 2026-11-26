@@ -79,5 +79,5 @@ try {
   Check 'server: gone' (Until { -not (ChatMessages | Where-Object { $_.text -eq "answer_fixed_$tag" }) } 10)
   "  bob: $(Send "delete:$question")"
   Check 'bob''s deleted message leaves alice''s chat' (Until { -not (InChat "question_edited_$tag needle") } 10)
-} catch { $script:fail++; "ERROR: $_" } finally { StopApp }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { StopApp }
 Summary

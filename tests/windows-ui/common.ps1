@@ -35,8 +35,10 @@ function Until($sb, $sec = 20) { $t0 = Get-Date; do { $r = & $sb; if ($r) { retu
 $WA = [System.Windows.Automation.AutomationElement]; $T = [System.Windows.Automation.TreeScope]
 $PC = 'System.Windows.Automation.PropertyCondition'; $All = [System.Windows.Automation.Condition]::TrueCondition
 function W($id, $tries = 12) { for ($i = 0; $i -lt $tries; $i++) { $e = $win.FindFirst($T::Descendants, (New-Object $PC($WA::AutomationIdProperty, $id))); if ($e) { return $e }; Start-Sleep 1 }; $null }
-function WClick($id) { $e = W $id; if (-not $e) { throw "windows: no $id" }; $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
-function WSet($id, $text) { (W $id).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text) }
+# While a list scrolls or fills, an element found a moment ago may already be gone; it is looked up again a few times.
+function Retry($what, $action) { for ($i = 1; ; $i++) { try { return & $action } catch { if ($i -ge 5) { throw "windows: $what — $_" }; Start-Sleep -Milliseconds 400 } } }
+function WClick($id) { Retry $id { $e = W $id; if (-not $e) { throw "no $id" }; $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } }
+function WSet($id, $text) { Retry $id { $e = W $id; if (-not $e) { throw "no $id" }; $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text) } }
 # Typed key by key, for a password box, which takes no value set from outside.
 function WKeys($id, $text) { [W.U]::SetForegroundWindow([IntPtr]$hwnd) | Out-Null; (W $id).SetFocus(); Start-Sleep -Milliseconds 400; foreach ($c in $text.ToCharArray()) { if ([W.U]::GetForegroundWindow() -ne [IntPtr]$hwnd) { throw 'windows: lost focus, stopped typing' }; [System.Windows.Forms.SendKeys]::SendWait("{$c}"); Start-Sleep -Milliseconds 40 } }
 function WHas($text, $sec = 20) { Until { foreach ($e in $win.FindAll($T::Descendants, $All)) { if ($e.Current.Name -like "*$text*") { return $true } }; $false } $sec }

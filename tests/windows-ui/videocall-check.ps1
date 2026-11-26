@@ -19,6 +19,6 @@ try {
   Check 'app still running' (-not $proc.HasExited)
   Check 'call screen' ([bool](W 'CallHangUp' 3))
   if (W 'CallHangUp' 1) { WClick 'CallHangUp' }
-} catch { $script:fail++; "ERROR: $_" } finally { Start-Sleep 2; if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { Start-Sleep 2; if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary
 Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$started} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in '.NET Runtime','Application Error' -and $_.Message -match 'MinU' } | Select-Object -First 2 | ForEach-Object { '--- ' + $_.ProviderName; ($_.Message -split "`n" | Select-Object -First 25) -join "`n" }

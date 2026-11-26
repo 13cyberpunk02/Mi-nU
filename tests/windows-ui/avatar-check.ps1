@@ -50,5 +50,5 @@ try {
   "=== sign out from the profile"
   WClickName 'Выйти'
   Check 'back to sign-in' ([bool](W 'LoginSubmit' 10))
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

@@ -65,5 +65,5 @@ try {
   Check 'downloaded into the cache first' ([bool]$cachedFile -and (Get-Content $cachedFile.FullName -Raw) -eq 'from bob')
   Get-Process OpenWith -ErrorAction SilentlyContinue | Stop-Process -Force
   WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

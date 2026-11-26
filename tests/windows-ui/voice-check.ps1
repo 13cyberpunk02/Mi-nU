@@ -72,5 +72,5 @@ try {
   Check 'waveform measured (20+ bars of 0..31)' ($wave.Length -ge 20 -and ($wave | Measure-Object -Maximum).Maximum -le 31)
   Check 'own recording shows as voice' (WHas "Голосовое сообщение, 0:0$($v.durationSeconds)" 5)
   Check 'sent recording removed from outgoing' (Until { @(Get-ChildItem $outgoing -Filter *.m4a -ErrorAction SilentlyContinue).Count -eq 0 } 5)
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

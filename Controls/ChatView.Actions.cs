@@ -275,6 +275,7 @@ namespace Mi_nU.Controls
         /// <summary>Scrolls to the message, loading older pages until it is there; a long way back is given up.</summary>
         async Task ShowMessageAsync(long messageId)
         {
+            StopSettling();
             if (_chat is not { } chat)
                 return;
             for (var pages = 0; pages < 20; pages++)
@@ -282,7 +283,14 @@ namespace Mi_nU.Controls
                 var index = _rows.ToList().FindIndex(row => row.Id == messageId);
                 if (index >= 0)
                 {
-                    Messages.ScrollTo(index, position: ScrollToPosition.Center, animate: true);
+                    try
+                    {
+                        Messages.ScrollTo(index, position: ScrollToPosition.Center, animate: true);
+                    }
+                    catch (System.Runtime.InteropServices.COMException)
+                    {
+                        // The list isn't ready to scroll (see ScrollToEnd); the message is at least loaded.
+                    }
                     return;
                 }
                 if (_rows.FirstOrDefault(row => row.Id is not null)?.Id is not { } oldest || oldest < messageId)
@@ -360,6 +368,7 @@ namespace Mi_nU.Controls
 
         void OnSearchClicked(object? sender, EventArgs e)
         {
+            StopSettling();
             if (_chat is null)
                 return;
             SearchEntry.Text = "";

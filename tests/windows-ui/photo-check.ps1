@@ -50,5 +50,5 @@ try {
   if (W 'PhotoClose' 1) { WClick 'PhotoClose' }
   Check 'back in the chat' ([bool](W 'ChatInput' 5))
   WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

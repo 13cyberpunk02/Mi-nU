@@ -393,12 +393,16 @@ namespace Mi_nU.Controls
                 if (_chat?.Id != chat.Id)
                     return;
 
+                var opening = _rows.Count == 0;
                 foreach (var message in page)
                     Merge(message);
                 if (_rows.Count == page.Count)
                     OlderButton.IsVisible = page.Count == PageSize;
                 ErrorLabel.IsVisible = false;
-                ScrollToEnd();
+                if (opening)
+                    ScrollToEndSettled();
+                else
+                    ScrollToEnd();
                 if (page.LastOrDefault(message => message.Sender.Id != _auth.Session?.User.Id) is { } reply)
                     AdvanceReadUpTo(reply.Id);
                 MarkSeen();
@@ -433,6 +437,7 @@ namespace Mi_nU.Controls
 
         async void OnOlderClicked(object? sender, EventArgs e)
         {
+            StopSettling();
             if (_chat is not { } chat || _rows.FirstOrDefault(row => row.Id is not null)?.Id is not { } oldest)
                 return;
 
@@ -492,6 +497,7 @@ namespace Mi_nU.Controls
 
         void OnMessageTextChanged(object? sender, TextChangedEventArgs e)
         {
+            StopSettling();
             var typed = !string.IsNullOrWhiteSpace(e.NewTextValue);
             // Editing always ends with saving, even a caption cleared away.
             SendButton.IsVisible = typed || _editing is not null;
@@ -507,6 +513,7 @@ namespace Mi_nU.Controls
 
         async void OnRecordClicked(object? sender, EventArgs e)
         {
+            StopSettling();
             if (_chat is null || _recorder.IsRecording)
                 return;
             // Recording over a message playing would record it too.
@@ -563,6 +570,7 @@ namespace Mi_nU.Controls
 
         async void OnVideoNoteClicked(object? sender, EventArgs e)
         {
+            StopSettling();
             if (_chat is null || _noteRecorder.IsRecording || _recorder.IsRecording)
                 return;
             // The camera is busy in a call, and a message playing would end up in the recording.
@@ -691,6 +699,7 @@ namespace Mi_nU.Controls
 
         async void OnMessageSelected(object? sender, SelectionChangedEventArgs e)
         {
+            StopSettling();
             if (e.CurrentSelection.FirstOrDefault() is not MessageRow row)
                 return;
 
@@ -738,6 +747,7 @@ namespace Mi_nU.Controls
 
         async void OnAttachClicked(object? sender, EventArgs e)
         {
+            StopSettling();
             if (_chat is not { } chat)
                 return;
 
@@ -1042,10 +1052,58 @@ namespace Mi_nU.Controls
                 _rows[index] = replacement with { ShowDay = _rows[index].ShowDay, Continues = _rows[index].Continues };
         }
 
-        void ScrollToEnd()
+        /// <summary>To the last message; false when the list isn't ready to scroll yet.</summary>
+        bool ScrollToEnd()
         {
-            if (_rows.Count > 0)
+            if (_rows.Count == 0)
+                return true;
+            try
+            {
                 Messages.ScrollTo(_rows.Count - 1, position: ScrollToPosition.End, animate: false);
+                return true;
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // On Windows, a list just shown has no items panel yet ("ItemsRepeater part is not available").
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// To the end of a chat just opened, and again as it settles: photos, voice and video messages measure themselves
+        /// after they appear, and the end moves down meanwhile, so one scroll alone stops somewhere in the middle.
+        /// </summary>
+        async void ScrollToEndSettled()
+        {
+            _settling?.Cancel();
+            var settling = _settling = new CancellationTokenSource();
+            var chat = _chat?.Id;
+            // Until the list is ready at all, then a little longer while its rows settle to their heights.
+            var settled = 0;
+            for (var attempt = 0; attempt < 30 && settled < 4; attempt++)
+            {
+                if (ScrollToEnd())
+                    settled++;
+                try
+                {
+                    await Task.Delay(settled == 0 ? 100 : 150 * settled, settling.Token);
+                }
+                catch (TaskCanceledException)
+                {
+                    return;
+                }
+                if (_chat?.Id != chat)
+                    return;
+            }
+        }
+
+        CancellationTokenSource? _settling;
+
+        /// <summary>The user started doing something in the chat, or older messages are coming in above: it stays where the user is.</summary>
+        void StopSettling()
+        {
+            _settling?.Cancel();
+            _settling = null;
         }
 
         void ShowError(string message)

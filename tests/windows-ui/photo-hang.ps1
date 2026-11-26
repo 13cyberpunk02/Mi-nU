@@ -71,5 +71,5 @@ try {
   Check 'other chat shows up' (Until { [bool](Item 'Carol Ph') } 10)
   WSelectItem 'Carol Ph'
   Check 'switched to the other chat' (Until { (W 'ChatTitle' 1).Current.Name -eq 'Carol Ph' } 10)
-} catch { $script:fail++; "ERROR: $_" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
+} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

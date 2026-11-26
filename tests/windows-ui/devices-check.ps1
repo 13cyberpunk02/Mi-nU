@@ -62,5 +62,5 @@ try {
       # Back to the camera the user had, so their own calls aren't left on another one.
       Pick $script:original; Start-Sleep 3
     }
-  }} catch { $script:fail++; "ERROR: $_" } finally { StopApp }
+  }} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { StopApp }
 Summary
