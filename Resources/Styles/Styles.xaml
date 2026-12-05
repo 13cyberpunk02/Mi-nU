@@ -289,9 +289,10 @@
         <Setter Property="BackgroundColor" Value="{DynamicResource Pill}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="StrokeShape" Value="RoundRectangle 999" />
-        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="Padding" Value="12,5" />
         <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="Margin" Value="0,8" />
+        <!-- Clear of the messages on both sides: a day starts a new stretch of the conversation. -->
+        <Setter Property="Margin" Value="0,12,0,14" />
     </Style>
     <Style x:Key="Badge" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />

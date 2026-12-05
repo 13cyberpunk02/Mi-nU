@@ -69,7 +69,8 @@ namespace Mi_nU.Controls
         public string ReceiptDescription => Read ? "Прочитано" : "Отправлено";
         public string Day => Formatting.Day(SentAt);
         public bool ShowSenderName => ShowSender && !Continues;
-        public Thickness Spacing => Continues ? new Thickness(0, 2, 0, 0) : new Thickness(0, 8, 0, 0);
+        /// <summary>A little air between messages from the same person, more where another person takes over.</summary>
+        public Thickness Spacing => Continues ? new Thickness(0, 4, 0, 0) : new Thickness(0, 12, 0, 0);
         public string Status => State switch
         {
             MessageState.Sending => "Отправляется…",
