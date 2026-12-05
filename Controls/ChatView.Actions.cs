@@ -364,10 +364,15 @@ namespace Mi_nU.Controls
                 return;
             SearchEntry.Text = "";
             SearchResults.ItemsSource = null;
-            SearchEmpty.Text = "Введите слово или фразу";
-            SearchEmpty.IsVisible = true;
+            ShowSearchHint();
             SearchBar.IsVisible = SearchPanel.IsVisible = true;
             SearchEntry.Focus();
+        }
+
+        void ShowSearchHint()
+        {
+            SearchEmpty.Show(Themes.Icons.Search, "Поиск по сообщениям", "Введите слово или фразу из сообщения");
+            SearchEmpty.IsVisible = true;
         }
 
         void OnSearchCloseClicked(object? sender, EventArgs e) => CloseSearch();
@@ -392,8 +397,7 @@ namespace Mi_nU.Controls
             if (_chat is not { } chat || query.Length == 0)
             {
                 SearchResults.ItemsSource = null;
-                SearchEmpty.Text = "Введите слово или фразу";
-                SearchEmpty.IsVisible = true;
+                ShowSearchHint();
                 return;
             }
             try
@@ -405,7 +409,7 @@ namespace Mi_nU.Controls
                 SearchResults.ItemsSource = found
                     .Select(message => new SearchHit(message.Id, message.Sender.DisplayName, Formatting.Time(message.SentAt), message.Summary))
                     .ToList();
-                SearchEmpty.Text = "Ничего не найдено";
+                SearchEmpty.Show(Themes.Icons.SearchX, "Ничего не найдено", "Попробуйте другое слово или часть слова");
                 SearchEmpty.IsVisible = found.Count == 0;
             }
             catch (OperationCanceledException)
@@ -414,7 +418,7 @@ namespace Mi_nU.Controls
             }
             catch (ApiException error)
             {
-                SearchEmpty.Text = error.Message;
+                SearchEmpty.Show(Themes.Icons.AlertCircle, "Не удалось найти", error.Message);
                 SearchEmpty.IsVisible = true;
             }
         }

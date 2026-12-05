@@ -218,11 +218,12 @@ namespace Mi_nU.Controls.Kit
                     list.Children.Add(Kit.TapRow(line, async () => await CloseAsync(row.Chat), "ChatPickItem", row.Title));
                 }
                 if (list.Children.Count == 0)
-                {
-                    var none = Kit.Text("Ничего не найдено", 15, "Inter", "TextMuted");
-                    none.Margin = new Thickness(20, 16);
-                    list.Children.Add(none);
-                }
+                    list.Children.Add(new EmptyState
+                    {
+                        Icon = Themes.Icons.SearchX,
+                        Title = "Ничего не найдено",
+                        Hint = query.Length > 0 ? "Такого чата нет. Проверьте название" : "Чатов пока нет",
+                    });
             }
 
             var heading = Kit.Text(title, 17, "InterSemiBold");

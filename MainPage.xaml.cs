@@ -443,15 +443,13 @@ namespace Mi_nU
             {
                 if (ChatList.ItemsSource != _chats)
                     ChatList.ItemsSource = _chats;
-                EmptyTitle.Text = "Чатов пока нет";
-                EmptyHint.Text = "Нажмите «+», чтобы найти собеседника или создать группу";
+                EmptyChats.Show(Themes.Icons.Messages, "Чатов пока нет", "Нажмите «+», чтобы найти собеседника или создать группу");
                 SelectOpenChat();
                 return;
             }
 
             ChatList.ItemsSource = _chats.Where(row => row.Title.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
-            EmptyTitle.Text = "Ничего не найдено";
-            EmptyHint.Text = "Новых собеседников ищите через «+»";
+            EmptyChats.Show(Themes.Icons.SearchX, "Ничего не найдено", "Новых собеседников ищите через «+»");
             SelectOpenChat();
         }
 

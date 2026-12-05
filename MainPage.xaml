@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:Mi_nU"
              xmlns:controls="clr-namespace:Mi_nU.Controls"
              xmlns:themes="clr-namespace:Mi_nU.Themes"
+             xmlns:kit="clr-namespace:Mi_nU.Controls.Kit"
              x:Class="Mi_nU.MainPage"
              Shell.NavBarIsVisible="False">
 
@@ -31,12 +32,8 @@
         <Grid Grid.Row="2">
             <CollectionView x:Name="ChatList" AutomationId="MainChats" SelectionMode="Single" SelectionChanged="OnChatSelected" Margin="8,0">
                 <CollectionView.EmptyView>
-                    <ContentView>
-                        <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="32">
-                            <Label x:Name="EmptyTitle" Text="Чатов пока нет" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" />
-                            <Label x:Name="EmptyHint" Text="Нажмите «+», чтобы найти собеседника или создать группу" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
-                        </VerticalStackLayout>
-                    </ContentView>
+                    <kit:EmptyState x:Name="EmptyChats" Icon="{x:Static themes:Icons.Messages}" Title="Чатов пока нет"
+                                    Hint="Нажмите «+», чтобы найти собеседника или создать группу" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="local:ChatRow">
@@ -108,10 +105,8 @@
     <Grid Grid.Column="1" x:Name="DetailPane" IsVisible="False" ColumnDefinitions="1,*">
         <BoxView Color="{DynamicResource Line}" WidthRequest="1" />
         <Grid Grid.Column="1" BackgroundColor="{DynamicResource ChatBackground}">
-            <VerticalStackLayout x:Name="NoChatHint" Spacing="8" VerticalOptions="Center" HorizontalOptions="Center">
-                <Label Text="Выберите чат" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" />
-                <Label Text="или начните новый с помощью «+»" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
+            <kit:EmptyState x:Name="NoChatHint" Icon="{x:Static themes:Icons.MessageCircle}" Title="Выберите чат"
+                            Hint="или начните новый с помощью «+»" />
             <controls:ChatView x:Name="Detail" ShowBack="False" IsVisible="False" />
         </Grid>
     </Grid>

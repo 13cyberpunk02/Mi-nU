@@ -24,9 +24,10 @@ namespace Mi_nU.Pages
                     return;
 
                 Results.ItemsSource = users;
-                HintLabel.Text = (e.NewTextValue?.Trim().Length ?? 0) < 2
-                    ? "Введите хотя бы 2 буквы логина или имени"
-                    : "Никого не нашлось";
+                if ((e.NewTextValue?.Trim().Length ?? 0) < 2)
+                    Hint.Show(Themes.Icons.UserSearch, "Найдите собеседника", "Введите хотя бы 2 буквы логина или имени");
+                else
+                    Hint.Show(Themes.Icons.SearchX, "Никого не нашлось", "Проверьте логин или попробуйте имя");
                 ErrorLabel.IsVisible = false;
             }
             catch (ApiException error)

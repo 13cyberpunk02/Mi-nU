@@ -272,8 +272,11 @@
                     <BoxView HeightRequest="12" Color="Transparent" />
                 </CollectionView.Footer>
             </CollectionView>
+            <!-- A chat with nothing in it yet, once its messages have loaded. -->
+            <kit:EmptyState Grid.Row="1" x:Name="ChatEmpty" IsVisible="False" InputTransparent="True" AutomationId="ChatEmpty"
+                            Icon="{x:Static themes:Icons.Hand}" Title="Сообщений пока нет" Hint="Напишите первым — например, «Привет!»" />
             <Grid Grid.RowSpan="2" x:Name="SearchPanel" IsVisible="False" BackgroundColor="{DynamicResource Background}">
-                <Label x:Name="SearchEmpty" AutomationId="ChatSearchEmpty" Style="{StaticResource Caption}" HorizontalOptions="Center" Margin="16,24" />
+                <kit:EmptyState x:Name="SearchEmpty" AutomationId="ChatSearchEmpty" VerticalOptions="Start" Margin="0,24,0,0" />
                 <CollectionView x:Name="SearchResults" AutomationId="ChatSearchResults" SelectionMode="Single" SelectionChanged="OnSearchResultSelected"
                                 MaximumWidthRequest="{StaticResource ReadableWidth}">
                     <CollectionView.ItemTemplate>

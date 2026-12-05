@@ -4,6 +4,7 @@
              xmlns:pages="clr-namespace:Mi_nU.Pages"
              xmlns:controls="clr-namespace:Mi_nU.Controls"
              xmlns:themes="clr-namespace:Mi_nU.Themes"
+             xmlns:kit="clr-namespace:Mi_nU.Controls.Kit"
              x:Class="Mi_nU.Pages.NewGroupPage"
              Title="Новая группа">
 
@@ -28,6 +29,10 @@
         <Label Grid.Row="3" x:Name="ErrorLabel" AutomationId="NewGroupError" IsVisible="False" Style="{StaticResource Error}" />
 
         <CollectionView Grid.Row="4" x:Name="Results" AutomationId="NewGroupResults" SelectionMode="Single" SelectionChanged="OnUserSelected">
+            <CollectionView.EmptyView>
+                <kit:EmptyState VerticalOptions="Start" Icon="{x:Static themes:Icons.UserSearch}" Title="Добавьте участников"
+                                Hint="Найдите людей по логину или имени в поле выше" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="pages:GroupUserRow">
                     <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12" Padding="8,8">

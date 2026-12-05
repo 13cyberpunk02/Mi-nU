@@ -4,6 +4,7 @@
              xmlns:contracts="clr-namespace:MinU.Contracts;assembly=MinU.Contracts"
              xmlns:controls="clr-namespace:Mi_nU.Controls"
              xmlns:themes="clr-namespace:Mi_nU.Themes"
+             xmlns:kit="clr-namespace:Mi_nU.Controls.Kit"
              x:Class="Mi_nU.Pages.NewChatPage"
              Title="Новый чат">
 
@@ -31,10 +32,8 @@
 
         <CollectionView Grid.Row="3" x:Name="Results" AutomationId="NewChatResults" SelectionMode="Single" SelectionChanged="OnUserSelected">
             <CollectionView.EmptyView>
-                <ContentView>
-                    <Label x:Name="HintLabel" Text="Введите хотя бы 2 буквы логина или имени" Style="{StaticResource Caption}"
-                           HorizontalTextAlignment="Center" Margin="16,24" />
-                </ContentView>
+                <kit:EmptyState x:Name="Hint" VerticalOptions="Start" Icon="{x:Static themes:Icons.UserSearch}" Title="Найдите собеседника"
+                                Hint="Введите хотя бы 2 буквы логина или имени" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="contracts:UserDto">

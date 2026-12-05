@@ -73,6 +73,11 @@ namespace Mi_nU.Themes
         public const string Forward = "\uE229";
         public const string Copy = "\uE0A2";
         public const string AlertCircle = "\uE07B";
+        public const string Messages = "\uE412";
+        public const string MessageCircle = "\uE11A";
+        public const string Hand = "\uE1D7";
+        public const string UserSearch = "\uE57E";
+        public const string SearchX = "\uE4B2";
         public const string Close = "";
         public const string LogOut = "";
     }

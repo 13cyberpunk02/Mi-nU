@@ -172,6 +172,7 @@ namespace Mi_nU.Controls
             _recorder = services.GetRequiredService<VoiceRecorder>();
             _player = services.GetRequiredService<VoicePlayer>();
             Messages.ItemsSource = _rows;
+            _rows.CollectionChanged += (_, _) => ShowEmptyChat();
             MessageEntry.MaxLength = Limits.MessageMax;
             // "5 мин назад" has to keep counting while the chat stays open.
             _clock = Dispatcher.CreateTimer();
@@ -205,6 +206,7 @@ namespace Mi_nU.Controls
             _chat = chat;
             _readUpTo = chat.ReadUpTo;
             _markedUpTo = 0;
+            _loaded = false;
             _rows.Clear();
             MessageEntry.Text = "";
             OlderButton.IsVisible = false;
@@ -232,6 +234,7 @@ namespace Mi_nU.Controls
             CloseSearch();
             _typing.Clear();
             _chat = null;
+            _loaded = false;
             _rows.Clear();
             MessageEntry.Text = "";
         }
@@ -400,6 +403,8 @@ namespace Mi_nU.Controls
                 if (_rows.Count == page.Count)
                     OlderButton.IsVisible = page.Count == PageSize;
                 Toast.Hide();
+                _loaded = true;
+                ShowEmptyChat();
                 if (opening)
                     ScrollToEndSettled();
                 else
@@ -1053,6 +1058,11 @@ namespace Mi_nU.Controls
             if (index >= 0)
                 _rows[index] = replacement with { ShowDay = _rows[index].ShowDay, Continues = _rows[index].Continues };
         }
+
+        /// <summary>Messages of this chat have loaded, so an empty list really means an empty chat.</summary>
+        bool _loaded;
+
+        void ShowEmptyChat() => ChatEmpty.IsVisible = _loaded && _rows.Count == 0;
 
         /// <summary>To the last message; false when the list isn't ready to scroll yet.</summary>
         bool ScrollToEnd()
