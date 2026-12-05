@@ -20,7 +20,7 @@ $proc=Get-Process MinU -ErrorAction SilentlyContinue | Where-Object { $_.Path -e
 $hwnd=$proc.MainWindowHandle
 $win=$WA::RootElement.FindFirst($T::Children,(New-Object $PC($WA::ProcessIdProperty,$proc.Id)))
 try {
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
   $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized); Start-Sleep 2

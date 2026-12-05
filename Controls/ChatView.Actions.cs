@@ -139,7 +139,7 @@ namespace Mi_nU.Controls
             {
                 Apply(await _hub.EditMessageAsync(id, text));
                 ClearContext();
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
@@ -194,7 +194,7 @@ namespace Mi_nU.Controls
             try
             {
                 await _hub.ForwardAsync(id, target.Id);
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {

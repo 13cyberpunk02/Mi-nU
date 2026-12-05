@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pages="clr-namespace:Mi_nU.Pages"
              xmlns:controls="clr-namespace:Mi_nU.Controls"
+             xmlns:kit="clr-namespace:Mi_nU.Controls.Kit"
              xmlns:themes="clr-namespace:Mi_nU.Themes"
              x:Class="Mi_nU.Pages.GroupInfoPage"
              Title="Группа">
@@ -37,7 +38,6 @@
             <Button Grid.Column="1" AutomationId="GroupAdd" Text="Добавить" Style="{StaticResource SecondaryButton}" Clicked="OnAddClicked" />
         </Grid>
 
-        <Label Grid.Row="3" x:Name="ErrorLabel" AutomationId="GroupError" IsVisible="False" Style="{StaticResource Error}" />
 
         <CollectionView Grid.Row="4" x:Name="Members" AutomationId="GroupMembers" SelectionMode="None">
             <CollectionView.ItemTemplate>
@@ -58,6 +58,7 @@
 
         <Button Grid.Row="5" x:Name="LeaveButton" AutomationId="GroupLeave" Text="Выйти из группы" Style="{StaticResource SecondaryButton}"
                 TextColor="{DynamicResource DangerText}" Clicked="OnLeaveClicked" />
+        <kit:ToastView Grid.RowSpan="6" x:Name="Toast" />
     </Grid>
 
 </ContentPage>

@@ -17,7 +17,7 @@ namespace Mi_nU.Pages
         readonly Button _save = new() { Text = "Сохранить", AutomationId = "ProfileSave", IsEnabled = false };
         readonly Button _pick = new() { Text = "Выбрать фото", AutomationId = "ProfilePickPhoto" };
         readonly Button _remove = new() { Text = "Удалить фото", AutomationId = "ProfileRemovePhoto" };
-        readonly Label _error = new() { IsVisible = false, AutomationId = "ProfileError" };
+        readonly ToastView _toast = new() { Margin = new Thickness(16, 0, 16, 16) };
         bool _busy;
 
         public ProfilePage(AuthService auth, ChatApi api, PushNotifications push)
@@ -28,7 +28,6 @@ namespace Mi_nU.Pages
             Title = "Профиль";
 
             _userName.Style = StyleOf("Caption");
-            _error.Style = StyleOf("Error");
             _pick.Style = _remove.Style = StyleOf("SecondaryButton");
             _remove.SetDynamicResource(Button.TextColorProperty, "DangerText");
             _name.MaxLength = Limits.DisplayNameMax;
@@ -44,7 +43,7 @@ namespace Mi_nU.Pages
             logout.Clicked += async (_, _) => await LogoutAsync();
 
             var nameField = new Border { Style = StyleOf("Field"), Content = _name };
-            Content = new ScrollView
+            var page = new ScrollView
             {
                 Content = new VerticalStackLayout
                 {
@@ -63,12 +62,13 @@ namespace Mi_nU.Pages
                             ColumnSpacing = 8,
                             Children = { nameField, _save.Column(1) },
                         },
-                        _error,
                         new BoxView { HeightRequest = 8, Color = Colors.Transparent },
                         logout,
                     },
                 },
             };
+            // What went wrong shows over the bottom of the page for a few seconds.
+            Content = new Grid { Children = { page, _toast } };
         }
 
         protected override void OnAppearing()
@@ -135,6 +135,8 @@ namespace Mi_nU.Pages
 
         async Task LogoutAsync()
         {
+            if (!await Kit.ConfirmAsync("Выйти из аккаунта?", "На этом устройстве перестанут приходить сообщения и звонки, пока вы не войдёте снова.", "Выйти"))
+                return;
             // While still signed in: the server must know whose notifications to stop.
             await _push.UnregisterAsync();
             // AppShell returns to the sign-in screen when the session ends.
@@ -148,7 +150,7 @@ namespace Mi_nU.Pages
             try
             {
                 await action();
-                _error.IsVisible = false;
+                _toast.Hide();
             }
             catch (ApiException error)
             {
@@ -164,8 +166,7 @@ namespace Mi_nU.Pages
 
         void ShowError(string message)
         {
-            _error.Text = message;
-            _error.IsVisible = true;
+            _toast.Show(message);
         }
 
         static Style StyleOf(string key) =>

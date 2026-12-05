@@ -207,7 +207,8 @@ namespace Mi_nU.Controls
             _markedUpTo = 0;
             _rows.Clear();
             MessageEntry.Text = "";
-            OlderButton.IsVisible = ErrorLabel.IsVisible = false;
+            OlderButton.IsVisible = false;
+            Toast.Hide();
             ShowHeader();
             if (_active)
                 _ = LoadLatestAsync();
@@ -398,7 +399,7 @@ namespace Mi_nU.Controls
                     Merge(message);
                 if (_rows.Count == page.Count)
                     OlderButton.IsVisible = page.Count == PageSize;
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
                 if (opening)
                     ScrollToEndSettled();
                 else
@@ -523,7 +524,7 @@ namespace Mi_nU.Controls
                 ShowError("Не удалось включить микрофон. Проверьте, что доступ к нему разрешён.");
                 return;
             }
-            ErrorLabel.IsVisible = false;
+            Toast.Hide();
             Composer.IsVisible = false;
             RecordingBar.IsVisible = true;
             RecordingTime.Text = Formatting.Duration(0);
@@ -592,7 +593,7 @@ namespace Mi_nU.Controls
                 ShowError(problem);
                 return;
             }
-            ErrorLabel.IsVisible = false;
+            Toast.Hide();
             _noteClock = Dispatcher.CreateTimer();
             _noteClock.Interval = TimeSpan.FromMilliseconds(100);
             _noteClock.Tick += async (_, _) =>
@@ -1109,8 +1110,7 @@ namespace Mi_nU.Controls
 
         void ShowError(string message)
         {
-            ErrorLabel.Text = message;
-            ErrorLabel.IsVisible = true;
+            Toast.Show(message);
         }
     }
 }

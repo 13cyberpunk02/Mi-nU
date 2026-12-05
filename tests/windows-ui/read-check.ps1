@@ -15,7 +15,7 @@ try {
   # Wide enough for the chat to open beside the list.
   $wp=$win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern); $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,800)
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit'; "  signed out the previous local account" }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit'; "  signed out the previous local account" }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   $ok=[bool](W 'MainNewChat'); if (-not $ok) { "  login error: $((W 'LoginError' 1).Current.Name); server field: $((W 'LoginServer' 1).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value); user: $((W 'LoginUserName' 1).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value)" }
   Check 'signed in' $ok
@@ -49,7 +49,7 @@ try {
   $chat2=Invoke-RestMethod -Method Post -Headers @{Authorization="Bearer $($carol.token)"} "$api/api/chats/direct" -ContentType 'application/json' -Body (@{userId=$a.user.id}|ConvertTo-Json)
   $null=& $sender $api "rd_carol_$tag" $pw $chat2.id "c1_$tag"; $null=& $sender $api "rd_carol_$tag" $pw $chat2.id "c2_$tag"
   Check 'list: other chat shows 2' (Until { (ItemNames 'Carol Rd') -contains '2' } 15)
-  WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'
+  WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'
   Check 'signed out' ([bool](W 'LoginSubmit'))
 } catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

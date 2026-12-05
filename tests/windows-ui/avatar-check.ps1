@@ -11,7 +11,7 @@ $hwnd=$proc.MainWindowHandle
 $win=$WA::RootElement.FindFirst($T::Children,(New-Object $PC($WA::ProcessIdProperty,$proc.Id)))
 try {
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,850)
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
 
@@ -48,7 +48,7 @@ try {
   Check 'remove button hides' (Until { -not (W 'ProfileRemovePhoto' 1) } 5)
 
   "=== sign out from the profile"
-  WClickName 'Выйти'
+  WClickName 'Выйти'; WClick 'DialogConfirm'
   Check 'back to sign-in' ([bool](W 'LoginSubmit' 10))
 } catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

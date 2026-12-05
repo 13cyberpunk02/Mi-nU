@@ -14,7 +14,7 @@ $outgoing="$appCache\outgoing"
 try {
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,850)
   [W.U]::SetForegroundWindow([IntPtr]$hwnd) | Out-Null
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
   WSelectItem 'Bob Vo'; $null=W 'ChatInput'

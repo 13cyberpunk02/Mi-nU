@@ -136,7 +136,7 @@ namespace Mi_nU.Pages
             {
                 Apply(await _api.RenameGroupAsync(chat.Id, TitleEntry.Text!.Trim()));
                 TitleEntry.Text = _chat!.Title;
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
             }
             catch (ApiException error)
             {
@@ -171,7 +171,7 @@ namespace Mi_nU.Pages
             try
             {
                 Apply(await change());
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
             }
             catch (ApiException error)
             {
@@ -199,7 +199,7 @@ namespace Mi_nU.Pages
             try
             {
                 await _api.RemoveMemberAsync(chat.Id, member.Id);
-                ErrorLabel.IsVisible = false;
+                Toast.Hide();
             }
             catch (ApiException error)
             {
@@ -234,8 +234,7 @@ namespace Mi_nU.Pages
 
         void ShowError(string message)
         {
-            ErrorLabel.Text = message;
-            ErrorLabel.IsVisible = true;
+            Toast.Show(message);
         }
     }
 }

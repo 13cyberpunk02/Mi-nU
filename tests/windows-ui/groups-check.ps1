@@ -14,7 +14,7 @@ $win=$WA::RootElement.FindFirst($T::Children,(New-Object $PC($WA::ProcessIdPrope
 try {
   $wp=$win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern); $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Normal)
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,850)
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit'; "  signed out the previous local account" }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit'; "  signed out the previous local account" }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
   WSelectItem "Team $tag"
@@ -66,7 +66,7 @@ try {
   Check 'pane closes' (WHas 'Выберите чат' 10)
   Check 'list drops it' (Until { -not (Item "Other $tag") } 10)
 
-  WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'
+  WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'
   Check 'signed out' ([bool](W 'LoginSubmit'))
 } catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }
 Summary

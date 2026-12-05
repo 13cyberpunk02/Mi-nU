@@ -72,6 +72,7 @@ namespace Mi_nU.Themes
         public const string Pencil = "\uE1F9";
         public const string Forward = "\uE229";
         public const string Copy = "\uE0A2";
+        public const string AlertCircle = "\uE07B";
         public const string Close = "";
         public const string LogOut = "";
     }

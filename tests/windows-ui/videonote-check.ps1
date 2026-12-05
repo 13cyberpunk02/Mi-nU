@@ -13,7 +13,7 @@ $outgoing="$appCache\outgoing"
 try {
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,850)
   [W.U]::SetForegroundWindow([IntPtr]$hwnd) | Out-Null
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
   WSelectItem 'Bob Vn'; $null=W 'ChatInput'
@@ -43,7 +43,7 @@ try {
   $before=@(ChatMessages).Count
   WClick 'ChatVideoNote'
   Check 'recording screen shows' ([bool](W 'VideoNoteRecordTime' 8))
-  $err=W 'ChatError' 1; if ($err) { "  error: $($err.Current.Name)" }
+  $err=W 'ToastText' 1; if ($err) { "  error: $($err.Current.Name)" }
   Start-Sleep 2.5
   "  timer $((W 'VideoNoteRecordTime').Current.Name)"
   Check 'timer runs' ((W 'VideoNoteRecordTime').Current.Name -in '0:02','0:03')

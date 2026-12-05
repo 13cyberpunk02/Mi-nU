@@ -14,7 +14,7 @@ $win=$WA::RootElement.FindFirst($T::Children,(New-Object $PC($WA::ProcessIdPrope
 $cache="$appCache\files"
 try {
   $win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200,850)
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null=W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null=W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $alice; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
   WSelectItem "Team $tag"; $null=W 'ChatInput'
@@ -25,7 +25,7 @@ try {
   Check 'no remove button yet' (-not (W 'GroupRemovePhoto' 1))
   WClick 'GroupPickPhoto'
   PickFile "$assets\big.jpg"
-  $ok=Until { [bool](GroupOf $b).avatarId } 30; if (-not $ok) { $e=W 'GroupError' 1; "  page error: $(if ($e) { $e.Current.Name })"; "  dialogs: $((Get-Process PickerHost -ErrorAction SilentlyContinue).Count)" }
+  $ok=Until { [bool](GroupOf $b).avatarId } 30; if (-not $ok) { $e=W 'ToastText' 1; "  page error: $(if ($e) { $e.Current.Name })"; "  dialogs: $((Get-Process PickerHost -ErrorAction SilentlyContinue).Count)" }
   Check 'server: bob sees the group photo' $ok
   $id=(GroupOf $b).avatarId
   $link=Invoke-RestMethod -Headers @{Authorization="Bearer $($b.token)"} "$api/api/files/$id/link"

@@ -107,7 +107,7 @@ function StartApp {
 
 # Signs in as $user, first signing out whoever the app remembered.
 function SignIn($user) {
-  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; $null = W 'LoginSubmit' }
+  if (W 'MainProfile' 3) { WClick 'MainProfile'; Start-Sleep 2; WClickName 'Выйти'; WClick 'DialogConfirm'; $null = W 'LoginSubmit' }
   WSet 'LoginServer' $api; WSet 'LoginUserName' $user; WKeys 'LoginPassword' $pw; WClick 'LoginSubmit'
   Check 'signed in' ([bool](W 'MainNewChat'))
 }
