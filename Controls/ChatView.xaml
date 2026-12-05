@@ -14,7 +14,7 @@
             Photos fill their bubble to the edges, the caption and time in a strip below (see MessageRow.IsMedia).
         -->
         <DataTemplate x:Key="MineTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -50,7 +50,7 @@
             </VerticalStackLayout>
         </DataTemplate>
         <DataTemplate x:Key="MineFailedTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -74,7 +74,7 @@
             </VerticalStackLayout>
         </DataTemplate>
         <DataTemplate x:Key="OtherTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -102,7 +102,7 @@
         </DataTemplate>
         <!-- A call: the icon in a circle, what happened, and when; a tap calls back. -->
         <DataTemplate x:Key="MineCallTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -123,7 +123,7 @@
             </VerticalStackLayout>
         </DataTemplate>
         <DataTemplate x:Key="OtherCallTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -158,7 +158,7 @@
         </DataTemplate>
         <!-- A round video message: the circle itself, no bubble, with the time (and ticks) under it. -->
         <DataTemplate x:Key="MineNoteTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -188,7 +188,7 @@
             </VerticalStackLayout>
         </DataTemplate>
         <DataTemplate x:Key="OtherNoteTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="12,0" Margin="{Binding Spacing}">
+            <VerticalStackLayout Padding="{Binding RowPadding}">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>
@@ -204,7 +204,7 @@
         </DataTemplate>
         <!-- A change to the group: a quiet line in the middle, like the day above messages. -->
         <DataTemplate x:Key="SystemTemplate" x:DataType="controls:MessageRow">
-            <VerticalStackLayout Padding="24,0" Margin="{Binding Spacing}" Spacing="8">
+            <VerticalStackLayout Padding="{Binding SystemPadding}" Spacing="8">
                 <Border Style="{StaticResource DayPill}" IsVisible="{Binding ShowDay}">
                     <Label Text="{Binding Day}" Style="{StaticResource Small}" />
                 </Border>

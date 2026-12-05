@@ -69,8 +69,12 @@ namespace Mi_nU.Controls
         public string ReceiptDescription => Read ? "Прочитано" : "Отправлено";
         public string Day => Formatting.Day(SentAt);
         public bool ShowSenderName => ShowSender && !Continues;
-        /// <summary>A little air between messages from the same person, more where another person takes over.</summary>
-        public Thickness Spacing => Continues ? new Thickness(0, 4, 0, 0) : new Thickness(0, 12, 0, 0);
+        /// <summary>
+        /// A little air above a message from the same person as the one before, more where another person takes over.
+        /// It is the row's padding, not its margin: a list on Windows ignores the margin of a row's outermost element.
+        /// </summary>
+        public Thickness RowPadding => new(12, Continues ? 4 : 12, 12, 0);
+        public Thickness SystemPadding => new(24, 12, 24, 0);
         public string Status => State switch
         {
             MessageState.Sending => "Отправляется…",
