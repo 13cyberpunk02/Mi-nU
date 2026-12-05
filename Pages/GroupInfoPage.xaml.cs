@@ -160,7 +160,7 @@ namespace Mi_nU.Pages
         async void OnRemovePhotoClicked(object? sender, EventArgs e)
         {
             if (_chat is not { } chat
-                || !await DisplayAlertAsync("Удалить фото группы?", "Вместо него снова будут инициалы.", "Удалить", "Отмена"))
+                || !await Controls.Kit.Kit.ConfirmAsync("Удалить фото группы?", "Вместо него снова будут инициалы.", "Удалить"))
                 return;
             await ChangePhotoAsync(() => _api.RemoveGroupAvatarAsync(chat.Id));
         }
@@ -193,7 +193,7 @@ namespace Mi_nU.Pages
         {
             if (_chat is not { } chat || (sender as Button)?.CommandParameter is not UserDto member)
                 return;
-            if (!await DisplayAlertAsync("Удалить из группы?", $"{member.DisplayName} больше не увидит сообщения «{chat.Title}».", "Удалить", "Отмена"))
+            if (!await Controls.Kit.Kit.ConfirmAsync("Удалить из группы?", $"{member.DisplayName} больше не увидит сообщения «{chat.Title}».", "Удалить"))
                 return;
 
             try
@@ -215,7 +215,7 @@ namespace Mi_nU.Pages
             var warning = last
                 ? "Вы последний участник: группа и вся переписка будут удалены."
                 : chat.OwnerId == me ? "Права владельца перейдут другому участнику." : "Вернуться можно, только если вас добавят снова.";
-            if (!await DisplayAlertAsync($"Выйти из «{chat.Title}»?", warning, "Выйти", "Отмена"))
+            if (!await Controls.Kit.Kit.ConfirmAsync($"Выйти из «{chat.Title}»?", warning, "Выйти"))
                 return;
 
             LeaveButton.IsEnabled = false;

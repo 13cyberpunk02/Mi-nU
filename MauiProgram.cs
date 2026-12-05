@@ -1,4 +1,5 @@
-﻿using Maui.WebRTC;
+﻿using CommunityToolkit.Maui;
+using Maui.WebRTC;
 using Microsoft.Extensions.Logging;
 
 namespace Mi_nU
@@ -10,6 +11,8 @@ namespace Mi_nU
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                // Shows the app's own sheets and dialogs (Controls/Kit) over a page.
+                .UseMauiCommunityToolkit()
                 .UseWebRTC()
                 // Round video messages: the camera while recording, and the video in its circle.
                 .ConfigureMauiHandlers(handlers =>

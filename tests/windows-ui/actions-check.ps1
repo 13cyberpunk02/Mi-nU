@@ -27,8 +27,8 @@ try {
 
   "=== reply"
   Menu "question_$tag needle"
-  Check 'menu offers a reply' ((SheetItems) -contains 'Ответить')
-  Pick 'Ответить'
+  Check 'menu offers a reply' ([bool](W 'Sheet_reply' 5))
+  KitPick 'reply'
   Check 'the bar says what is answered' ((W 'ChatContextTitle' 5).Current.Name -eq 'Ответ Bob Ac')
   WSet 'ChatInput' "answer_$tag"; WClick 'ChatSend'
   Check 'server: sent as a reply' (Until { $l = Last; $l.text -eq "answer_$tag" -and $l.replyTo.id -eq $question } 10)
@@ -37,8 +37,8 @@ try {
 
   "=== edit"
   Menu "answer_$tag"
-  Check 'own message can be edited and deleted' ((SheetItems) -contains 'Изменить')
-  Pick 'Изменить'; Start-Sleep 1
+  Check 'own message can be edited and deleted' ([bool](W 'Sheet_edit' 5) -and [bool](W 'Sheet_delete' 1))
+  KitPick 'edit'
   Check 'the field holds the text' ((W 'ChatInput').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -eq "answer_$tag")
   WSet 'ChatInput' "answer_fixed_$tag"; Start-Sleep 1; WClick 'ChatSend'
   Check 'server: text changed, marked edited' (Until { $l = Last; $l.text -eq "answer_fixed_$tag" -and $l.editedAt } 10)
@@ -48,7 +48,7 @@ try {
   Check 'and the quote of it changes too' (WHas "Ответ на сообщение Bob Ac: question_edited_$tag" 5)
 
   "=== reactions"
-  Menu "question_edited_$tag needle"; Pick 'Реакция'; Start-Sleep 1; Pick '👍'
+  Menu "question_edited_$tag needle"; WClick 'SheetReaction0'
   Check 'server: alice reacted' (Until { (ChatMessages | Where-Object { $_.id -eq $question }).reactions.emoji -contains '👍' } 10)
   "  bob: $(Send "react:$question`:🔥")"
   Check 'both chips shown, alice''s marked' ((WHas '👍: 1, в том числе вы' 10) -and (WHas '🔥: 1' 5))
@@ -60,7 +60,7 @@ try {
   Check 'and stops saying so after' (Until { -not ((Subtitle) -contains 'печатает…') } 10)
 
   "=== forward"
-  Menu "question_edited_$tag needle"; Pick 'Переслать'; Start-Sleep 1; Pick "Fwd $tag"
+  Menu "question_edited_$tag needle"; KitPick 'forward'; KitChat "Fwd $tag"
   Check 'server: in the group, from alice, naming bob' (Until { $l = @(Api $b Get "/api/chats/$($group.id)/messages" | ForEach-Object { $_ }) | Select-Object -Last 1; $l.forwardedFrom -eq 'Bob Ac' -and $l.sender.id -eq $a.user.id } 10)
 
   "=== search"
@@ -75,7 +75,7 @@ try {
   "=== delete"
   Menu "answer_fixed_$tag"
   # Deleting is the sheet's destructive choice, a button rather than a list item; then the question to confirm.
-  WClickName 'Удалить'; Start-Sleep 1; WClickName 'Удалить'
+  KitPick 'delete'; WClick 'DialogConfirm'
   Check 'server: gone' (Until { -not (ChatMessages | Where-Object { $_.text -eq "answer_fixed_$tag" }) } 10)
   "  bob: $(Send "delete:$question")"
   Check 'bob''s deleted message leaves alice''s chat' (Until { -not (InChat "question_edited_$tag needle") } 10)

@@ -23,7 +23,7 @@ try {
 
   "=== alice sends a photo with a long caption"
   WSet 'ChatInput' "This caption is long enough that it has to wrap to the width of the photo above it $tag"
-  WClick 'ChatAttach'; Pick 'Фото'
+  WClick 'ChatAttach'; KitPick 'photo'
   PickFile "$assets\big.jpg"
   $null=Until { (ChatMessages | Select-Object -Last 1).attachments.Count -eq 1 } 30
   Start-Sleep 3

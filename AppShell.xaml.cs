@@ -59,7 +59,7 @@ namespace Mi_nU
                     }
                     catch (CallException error)
                     {
-                        await CurrentPage.DisplayAlertAsync("Звонок", error.Message, "ОК");
+                        await Controls.Kit.Kit.AlertAsync("Звонок", error.Message);
                     }
                     break;
             }
@@ -98,7 +98,7 @@ namespace Mi_nU
             if (CurrentPage is Pages.CallPage or Pages.IncomingCallPage)
                 await GoToAsync("..");
             if (reason is not null)
-                await CurrentPage.DisplayAlertAsync("Звонок", reason, "ОК");
+                await Controls.Kit.Kit.AlertAsync("Звонок", reason);
         }
     }
 }

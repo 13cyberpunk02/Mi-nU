@@ -17,7 +17,7 @@ try {
 
   "=== alice sends a big photo with a caption"
   WSet 'ChatInput' "caption_$tag"
-  WClick 'ChatAttach'; Pick 'Фото'
+  WClick 'ChatAttach'; KitPick 'photo'
   PickFile "$assets\big.jpg"
   Check 'server: message with the photo and caption' (Until { $l=ChatMessages | Select-Object -Last 1; $l.attachments.Count -eq 1 -and $l.text -eq "caption_$tag" } 30)
   $l=ChatMessages | Select-Object -Last 1; $f=$l.attachments[0]
@@ -40,7 +40,7 @@ try {
   if ($cached) { "  cache: $($cached.FullName) $($cached.Length) bytes" }
 
   "=== alice sends a file"
-  WClick 'ChatAttach'; Pick 'Файл'
+  WClick 'ChatAttach'; KitPick 'file'
   PickFile "$assets\отчёт.txt"
   Check 'server: file message' (Until { $l=ChatMessages | Select-Object -Last 1; $l.attachments.Count -eq 1 -and $l.attachments[0].name -eq 'отчёт.txt' } 30)
   $f=(ChatMessages | Select-Object -Last 1).attachments[0]

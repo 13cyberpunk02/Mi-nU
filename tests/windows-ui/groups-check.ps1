@@ -38,7 +38,7 @@ try {
   "=== remove carol"
   $rb=RemoveButtonOf 'Carol Gr'; if (-not $rb) { throw 'no remove button for carol' }
   $rb.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-  WClickName 'Удалить'
+  WClick 'DialogConfirm'
   Check 'carol gone from the page' (Until { -not (Item 'Carol Gr') } 10)
   Check 'server: carol is out' (Until { -not (ChatsOf $c | Where-Object { $_.id -eq $group.id }) } 10)
 
@@ -53,7 +53,7 @@ try {
 
   "=== leave"
   WClick 'ChatGroupInfo'; $null=W 'GroupLeave' 10
-  WClick 'GroupLeave'; WClickName 'Выйти'
+  WClick 'GroupLeave'; WClick 'DialogConfirm'
   Check 'back on the chat list' (Until { [bool](W 'MainNewChat' 1) -and -not (W 'GroupLeave' 1) } 10)
   Check 'group gone from the list' (Until { -not (Item "Squad $tag") } 10)
   Check 'server: bob owns it now' (Until { (ChatsOf $b | Where-Object { $_.id -eq $group.id }).ownerId -eq $b.user.id } 10)

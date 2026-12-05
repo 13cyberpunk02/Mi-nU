@@ -1,4 +1,5 @@
 using Mi_nU.Controls;
+using Mi_nU.Controls.Kit;
 using Mi_nU.Services;
 using MinU.Contracts;
 
@@ -127,7 +128,7 @@ namespace Mi_nU.Pages
 
         async Task RemovePhotoAsync()
         {
-            if (!await DisplayAlertAsync("Удалить фото?", "Вместо него снова будут инициалы.", "Удалить", "Отмена"))
+            if (!await Kit.ConfirmAsync("Удалить фото?", "Вместо него снова будут инициалы.", "Удалить"))
                 return;
             await RunAsync(async () => await _auth.UpdateProfileAsync(await _api.RemoveAvatarAsync()));
         }

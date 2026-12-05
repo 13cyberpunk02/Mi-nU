@@ -43,7 +43,7 @@ try {
 
   "=== remove own picture"
   WClick 'MainProfile'; $null=W 'ProfileRemovePhoto' 5
-  WClick 'ProfileRemovePhoto'; WClickName 'Удалить'
+  WClick 'ProfileRemovePhoto'; WClick 'DialogConfirm'
   Check 'server: picture removed' (Until { -not ((ChatOf $b).members | Where-Object { $_.id -eq $a.user.id }).avatarId } 10)
   Check 'remove button hides' (Until { -not (W 'ProfileRemovePhoto' 1) } 5)
 

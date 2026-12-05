@@ -282,15 +282,15 @@ namespace Mi_nU.Pages
             var current = _calls.CurrentAudioOutputId;
             var index = await ChooseAsync("Звук", outputs.Select(output => (output.Name, output.Id == current)).ToList());
             if (index >= 0 && !_calls.SelectAudioOutput(outputs[index]))
-                await DisplayAlertAsync("Звук", $"Не удалось переключиться на «{outputs[index].Name}».", "OK");
+                await Controls.Kit.Kit.AlertAsync("Звук", $"Не удалось переключиться на «{outputs[index].Name}».");
         }
 
         /// <summary>A list to pick from, the current choice marked; the index picked, or -1 if cancelled.</summary>
         async Task<int> ChooseAsync(string title, IReadOnlyList<(string Name, bool Current)> items)
         {
-            var labels = items.Select(item => item.Current ? $"{item.Name} (сейчас)" : item.Name).ToArray();
-            var choice = await DisplayActionSheetAsync(title, "Отмена", null, labels);
-            return Array.IndexOf(labels, choice);
+            var choices = items.Select((item, i) => new Controls.Kit.SheetItem(i.ToString(System.Globalization.CultureInfo.InvariantCulture), item.Name, Checked: item.Current)).ToList();
+            var choice = await Controls.Kit.Kit.SheetAsync(title, choices);
+            return int.TryParse(choice, System.Globalization.CultureInfo.InvariantCulture, out var index) ? index : -1;
         }
 
         // AppShell leaves this page when the call finishes.

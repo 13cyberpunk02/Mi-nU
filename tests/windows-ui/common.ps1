@@ -51,6 +51,19 @@ function GoBack { $bb = $win.FindAll($T::Descendants, (New-Object $PC($WA::Contr
 # An action sheet's choice: on Windows its items are list items, not buttons.
 function SheetItems { @($win.FindAll($T::Descendants, (New-Object $PC($WA::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem))) | ForEach-Object { $_.FindAll($T::Descendants, $All) | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -First 1 }) }
 function Pick($name) { $item = $null; $null = Until { foreach ($e in $win.FindAll($T::Descendants, (New-Object $PC($WA::ControlTypeProperty, [System.Windows.Automation.ControlType]::ListItem)))) { if ($e.FindAll($T::Descendants, $All) | Where-Object { $_.Current.Name -eq $name }) { $script:item = $e; return $true } }; $false } 8; if (-not $script:item) { throw "no sheet item $name" }; try { $script:item.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { $script:item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select() } }
+# The app's own sheet and dialogs (Controls/Kit). Its rows answer clicks: picked by key (Sheet_<key>) or by what they say,
+# a chosen one saying ", выбрано" after it. Confirming is DialogConfirm, cancelling DialogCancel.
+function KitRows { @($win.FindAll($T::Descendants, $All) | Where-Object { $_.Current.AutomationId -like 'Sheet_*' }) }
+function KitPick($key) { $e = W "Sheet_$key" 8; if (-not $e) { throw "no sheet item $key" }; ClickAt $e.Current.BoundingRectangle; Start-Sleep -Milliseconds 500 }
+function KitPickText($text) {
+  $null = Until { $script:row = KitRows | Where-Object { $_.Current.Name -eq $text -or $_.Current.Name -eq "$text, выбрано" } | Select-Object -First 1; [bool]$script:row } 8
+  if (-not $script:row) { throw "no sheet item $text" }; ClickAt $script:row.Current.BoundingRectangle; Start-Sleep -Milliseconds 500
+}
+function KitCancel { $e = W 'SheetCancel' 5; if ($e) { ClickAt $e.Current.BoundingRectangle; Start-Sleep -Milliseconds 500 } }
+function KitChat($title) {
+  $null = Until { $script:row = @($win.FindAll($T::Descendants, $All) | Where-Object { $_.Current.AutomationId -eq 'ChatPickItem' -and $_.Current.Name -eq $title }) | Select-Object -First 1; [bool]$script:row } 8
+  if (-not $script:row) { throw "no chat $title to pick" }; ClickAt $script:row.Current.BoundingRectangle; Start-Sleep -Milliseconds 500
+}
 # A real mouse click in the middle of an element, for views that only answer taps.
 function ClickAt($rect, $dx = $null, $dy = $null) { $x = if ($null -ne $dx) { $rect.X + $dx } else { $rect.X + $rect.Width / 2 }; $y = if ($null -ne $dy) { $rect.Y + $dy } else { $rect.Y + $rect.Height / 2 }; [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point([int]$x, [int]$y); [M.C]::mouse_event(2, 0, 0, 0, 0); [M.C]::mouse_event(4, 0, 0, 0, 0) }
 

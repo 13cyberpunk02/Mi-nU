@@ -751,13 +751,14 @@ namespace Mi_nU.Controls
             if (_chat is not { } chat)
                 return;
 
-            const string photo = "Фото";
-            const string camera = "Камера";
-            const string file = "Файл";
-            var choices = DeviceInfo.Platform == DevicePlatform.Android && MediaPicker.Default.IsCaptureSupported
-                ? new[] { photo, camera, file }
-                : [photo, file];
-            var choice = await Shell.Current.DisplayActionSheetAsync("Прикрепить", "Отмена", null, choices);
+            const string photo = "photo";
+            const string camera = "camera";
+            const string file = "file";
+            var choices = new List<Kit.SheetItem> { new(photo, "Фото из галереи", Themes.Icons.Image) };
+            if (DeviceInfo.Platform == DevicePlatform.Android && MediaPicker.Default.IsCaptureSupported)
+                choices.Add(new(camera, "Снять на камеру", Themes.Icons.Camera));
+            choices.Add(new(file, "Файл", Themes.Icons.File));
+            var choice = await Kit.Kit.SheetAsync("Прикрепить", choices);
             var files = choice switch
             {
                 photo => await PickMediaAsync(useCamera: false),

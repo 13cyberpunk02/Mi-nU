@@ -22,31 +22,37 @@ namespace Mi_nU.Controls
 
         // ---- The menu
 
+        /// <summary>The reactions on top, then what else can be done with the message; for one's own, editing and deleting too.</summary>
         async Task ShowMenuAsync(MessageRow row)
         {
-            const string reply = "Ответить";
-            const string react = "Реакция";
-            const string copy = "Копировать";
-            const string forward = "Переслать";
-            const string edit = "Изменить";
-            const string delete = "Удалить";
-            var choices = new List<string> { reply, react };
+            const string reply = "reply";
+            const string copy = "copy";
+            const string forward = "forward";
+            const string edit = "edit";
+            const string delete = "delete";
+            var items = new List<Kit.SheetItem> { new(reply, "Ответить", Themes.Icons.Reply) };
             if (row.HasText)
-                choices.Add(copy);
-            choices.Add(forward);
+                items.Add(new(copy, "Копировать", Themes.Icons.Copy));
+            items.Add(new(forward, "Переслать", Themes.Icons.Forward));
             // A voice or video message has no text to change; a photo's caption does.
             var recorded = row.Attachments is { Count: 1 } files && (files[0].File.IsVoice || files[0].File.IsVideoNote);
             if (row.IsMine && !recorded)
-                choices.Add(edit);
+                items.Add(new(edit, "Изменить", Themes.Icons.Pencil));
+            if (row.IsMine)
+                items.Add(new(delete, "Удалить", Themes.Icons.Trash, Destructive: true));
 
-            var choice = await Shell.Current.DisplayActionSheetAsync(null, "Отмена", row.IsMine ? delete : null, [.. choices]);
+            var choice = await Kit.Kit.SheetAsync(null, items, Reactions.Allowed, row.MyReaction);
+            if (choice?.StartsWith(Kit.Kit.ReactionKey) == true)
+            {
+                // The user's own reaction again takes it back.
+                var emoji = choice[Kit.Kit.ReactionKey.Length..];
+                await ReactAsync(row, emoji == row.MyReaction ? null : emoji);
+                return;
+            }
             switch (choice)
             {
                 case reply:
                     StartReply(row);
-                    break;
-                case react:
-                    await ChooseReactionAsync(row);
                     break;
                 case copy:
                     await Clipboard.Default.SetTextAsync(row.Text);
@@ -145,8 +151,7 @@ namespace Mi_nU.Controls
 
         async Task DeleteAsync(MessageRow row)
         {
-            if (row.Id is not { } id
-                || !await Shell.Current.DisplayAlertAsync("Удалить сообщение?", "Оно исчезнет у всех в этом чате.", "Удалить", "Отмена"))
+            if (row.Id is not { } id || !await Kit.Kit.ConfirmAsync("Удалить сообщение?", "Оно исчезнет у всех в этом чате.", "Удалить"))
                 return;
             try
             {
@@ -157,16 +162,6 @@ namespace Mi_nU.Controls
             {
                 ShowError("Не удалось удалить сообщение. Проверьте соединение.");
             }
-        }
-
-        async Task ChooseReactionAsync(MessageRow row)
-        {
-            const string none = "Убрать реакцию";
-            var choice = await Shell.Current.DisplayActionSheetAsync("Реакция", "Отмена", row.MyReaction is null ? null : none, [.. Reactions.Allowed]);
-            if (choice == none)
-                await ReactAsync(row, null);
-            else if (choice is not null && Reactions.Allowed.Contains(choice))
-                await ReactAsync(row, choice);
         }
 
         async Task ReactAsync(MessageRow row, string? emoji)
@@ -194,15 +189,11 @@ namespace Mi_nU.Controls
         {
             if (row.Id is not { } id || MainPage.Current?.Chats is not { Count: > 0 } chats)
                 return;
-            // Titles can repeat (two people with one name); the list order tells them apart.
-            var titles = chats.Select((chat, i) => chats.Take(i).Any(other => other.Title == chat.Title) ? $"{chat.Title} ({i + 1})" : chat.Title).ToList();
-            var choice = await Shell.Current.DisplayActionSheetAsync("Переслать в", "Отмена", null, [.. titles]);
-            var index = choice is null ? -1 : titles.IndexOf(choice);
-            if (index < 0)
+            if (await Kit.Kit.PickChatAsync("Переслать в", chats, _auth.Session?.User.Id ?? default) is not { } target)
                 return;
             try
             {
-                await _hub.ForwardAsync(id, chats[index].Id);
+                await _hub.ForwardAsync(id, target.Id);
                 ErrorLabel.IsVisible = false;
             }
             catch (Exception e) when (e is not OutOfMemoryException)

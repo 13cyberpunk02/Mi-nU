@@ -17,7 +17,7 @@ try {
 
   "=== alice sends a big photo with a caption"
   WSet 'ChatInput' "caption_$tag"
-  WClick 'ChatAttach'; Pick 'Фото'
+  WClick 'ChatAttach'; KitPick 'photo'
   PickFile "$assets\big.jpg"
   Check 'server: message with the photo and caption' (Until { $l=ChatMessages | Select-Object -Last 1; $l.attachments.Count -eq 1 -and $l.text -eq "caption_$tag" } 30)
   $l=ChatMessages | Select-Object -Last 1; $f=$l.attachments[0]

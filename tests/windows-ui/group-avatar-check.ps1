@@ -46,7 +46,7 @@ try {
 
   "=== alice removes it"
   WClick 'ChatGroupInfo'; $null=W 'GroupRemovePhoto' 8
-  WClick 'GroupRemovePhoto'; WClickName 'Удалить'
+  WClick 'GroupRemovePhoto'; WClick 'DialogConfirm'
   Check 'server: photo removed' (Until { -not (GroupOf $b).avatarId } 10)
   Check 'remove button hides' (Until { -not (W 'GroupRemovePhoto' 1) } 5)
 } catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { if ($proc -and -not $proc.HasExited) { $proc.Kill() } }

@@ -1,7 +1,7 @@
 ﻿# Choosing the audio output and the camera during a call, with whatever devices this PC has.
 $prefix='dv'; . "$PSScriptRoot\common.ps1"
 
-function Sheet($button) { WClick $button; Start-Sleep 2; $script:sheet = @(SheetItems | Where-Object { $_ -ne 'Отмена' }); $script:sheet }
+function Sheet($button) { WClick $button; Start-Sleep 2; $script:sheet = @(KitRows | ForEach-Object { $_.Current.Name -replace ', выбрано$', ' (сейчас)' }); $script:sheet }
 function Current($items) { $items | Where-Object { $_ -like '* (сейчас)' } | ForEach-Object { $_ -replace ' \(сейчас\)$', '' } | Select-Object -First 1 }
 function CallOnce($button, $body) {
   $peer = Start-Process -FilePath $peerExe -ArgumentList $api, $bob, $pw, '60' -PassThru -WindowStyle Hidden
@@ -25,10 +25,10 @@ try {
     Check 'the system choice is there and current' ($s -contains 'Как в системе (сейчас)')
     $device = $s | Where-Object { $_ -notlike 'Как в системе*' } | Select-Object -First 1
     if ($device) {
-      Pick $device; Start-Sleep 2
+      KitPickText $device; Start-Sleep 2
       Check 'still in the call after switching the output' ([bool](W 'CallHangUp' 2))
       Check "$device now current" ((Current (Sheet 'CallAudioOutput')) -eq $device)
-      Pick 'Как в системе'; Start-Sleep 1
+      KitPickText 'Как в системе'; Start-Sleep 1
     }
     else { '  only the system output here: switching not checked' }
   }
@@ -42,9 +42,9 @@ try {
       $script:original = Current $s
       Check 'the camera in use is marked' ([bool]$script:original)
       $script:other = $s | ForEach-Object { $_ -replace ' \(сейчас\)$', '' } | Where-Object { $_ -ne $script:original } | Select-Object -First 1
-      Pick $script:other; Start-Sleep 3
+      KitPickText $script:other; Start-Sleep 3
       Check "$($script:other) now current" ((Current (Sheet 'CallSwitchCamera')) -eq $script:other)
-      Pick 'Отмена'
+      KitCancel
     }
     else {
       '  one or two cameras: the button switches straight away'
@@ -60,7 +60,7 @@ try {
       $s = Sheet 'CallSwitchCamera'
       Check 'the next call starts on the camera chosen last' ((Current $s) -eq $script:other)
       # Back to the camera the user had, so their own calls aren't left on another one.
-      Pick $script:original; Start-Sleep 3
+      KitPickText $script:original; Start-Sleep 3
     }
   }} catch { $script:fail++; "ERROR: $_ (line $($_.InvocationInfo.ScriptLineNumber))" } finally { StopApp }
 Summary

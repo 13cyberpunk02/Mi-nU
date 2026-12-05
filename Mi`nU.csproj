@@ -108,6 +108,8 @@
 
 	<ItemGroup>
 		<PackageReference Include="13CyberPunk02.Maui.WebRTC" Version="0.1.0-preview.3" />
+		<!-- Only for showing the app's own sheets and dialogs over a page (Controls/Kit); they are drawn by the app. -->
+		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
