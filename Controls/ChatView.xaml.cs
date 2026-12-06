@@ -428,6 +428,8 @@ namespace Mi_nU.Controls
             catch (ApiException error)
             {
                 ShowError(error.Message);
+                // Not loaded, but no longer loading either.
+                MessagesSkeleton.IsVisible = false;
             }
         }
 
@@ -1085,7 +1087,11 @@ namespace Mi_nU.Controls
         /// <summary>Messages of this chat have loaded, so an empty list really means an empty chat.</summary>
         bool _loaded;
 
-        void ShowEmptyChat() => ChatEmpty.IsVisible = _loaded && _rows.Count == 0;
+        void ShowEmptyChat()
+        {
+            ChatEmpty.IsVisible = _loaded && _rows.Count == 0;
+            MessagesSkeleton.IsVisible = !_loaded && _rows.Count == 0 && _chat is not null;
+        }
 
         /// <summary>To the last message; false when the list isn't ready to scroll yet.</summary>
         bool ScrollToEnd()

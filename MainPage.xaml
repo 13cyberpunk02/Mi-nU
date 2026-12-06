@@ -93,6 +93,8 @@
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+            <!-- Until the chats arrive the first time: their shapes, not "no chats yet". -->
+            <kit:SkeletonView x:Name="ChatsSkeleton" Kind="ChatList" BackgroundColor="{DynamicResource Background}" />
 
             <Label x:Name="ErrorLabel" AutomationId="MainError" IsVisible="False" VerticalOptions="Start" Margin="16,0" Style="{StaticResource Error}" />
 

@@ -272,6 +272,8 @@
                     <BoxView HeightRequest="12" Color="Transparent" />
                 </CollectionView.Footer>
             </CollectionView>
+            <!-- While the messages of a chat just opened are on their way. -->
+            <kit:SkeletonView Grid.Row="1" x:Name="MessagesSkeleton" Kind="Messages" IsVisible="False" />
             <!-- A chat with nothing in it yet, once its messages have loaded. -->
             <kit:EmptyState Grid.Row="1" x:Name="ChatEmpty" IsVisible="False" InputTransparent="True" AutomationId="ChatEmpty"
                             Icon="{x:Static themes:Icons.Hand}" Title="Сообщений пока нет" Hint="Напишите первым — например, «Привет!»" />

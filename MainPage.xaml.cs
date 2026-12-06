@@ -272,6 +272,11 @@ namespace Mi_nU
                 // The session is gone when signed out, and the sign-in screen is already on its way.
                 ErrorLabel.IsVisible = _auth.Session is not null;
             }
+            finally
+            {
+                // Loaded, or known not to load for now: either way the list says so itself from here on.
+                ChatsSkeleton.IsVisible = false;
+            }
         }
 
         void OnConnected() => MainThread.BeginInvokeOnMainThread(async () => await ReloadAsync());
