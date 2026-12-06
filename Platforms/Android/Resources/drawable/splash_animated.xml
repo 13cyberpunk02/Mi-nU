@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The launch screen's logo on Android 12+: the "M" of Resources/Splash/splash.svg drawing itself, start to end.
+    288dp is the splash icon's size; the "M" stays well inside the 192dp circle the system may mask it to.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+                 xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp"
+                android:viewportWidth="456" android:viewportHeight="456">
+            <path android:name="logo"
+                  android:pathData="M150,300 V158 L228,248 L306,158 V300"
+                  android:fillColor="#00000000"
+                  android:strokeColor="#FFFFFF"
+                  android:strokeWidth="34"
+                  android:strokeLineCap="round"
+                  android:strokeLineJoin="round"
+                  android:trimPathEnd="0" />
+        </vector>
+    </aapt:attr>
+    <target android:name="logo">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="trimPathEnd"
+                            android:valueFrom="0"
+                            android:valueTo="1"
+                            android:valueType="floatType"
+                            android:startOffset="100"
+                            android:duration="800"
+                            android:interpolator="@android:interpolator/fast_out_slow_in" />
+        </aapt:attr>
+    </target>
+</animated-vector>
