@@ -178,6 +178,12 @@ namespace Mi_nU.Controls
             _player = services.GetRequiredService<VoicePlayer>();
             Messages.ItemsSource = _rows;
             _rows.CollectionChanged += (_, _) => ShowEmptyChat();
+            // Whether the user is at the end of the chat, following it, or has scrolled up to read.
+            Messages.Scrolled += (_, e) =>
+            {
+                if (e.LastVisibleItemIndex >= 0)
+                    _atEnd = e.LastVisibleItemIndex >= _rows.Count - 1;
+            };
             MessageEntry.MaxLength = Limits.MessageMax;
             // "5 мин назад" has to keep counting while the chat stays open.
             _clock = Dispatcher.CreateTimer();
@@ -212,6 +218,7 @@ namespace Mi_nU.Controls
             _readUpTo = chat.ReadUpTo;
             _markedUpTo = 0;
             _loaded = false;
+            _atEnd = true;
             _rows.Clear();
             MessageEntry.Text = "";
             OlderButton.IsVisible = false;
@@ -413,7 +420,7 @@ namespace Mi_nU.Controls
                 if (opening)
                     ScrollToEndSettled();
                 else
-                    ScrollToEnd();
+                    FollowEnd();
                 if (page.LastOrDefault(message => message.Sender.Id != _auth.Session?.User.Id) is { } reply)
                     AdvanceReadUpTo(reply.Id);
                 MarkSeen();
@@ -479,7 +486,7 @@ namespace Mi_nU.Controls
             if (_typing.Remove(message.Sender.Id))
                 ShowPresence();
             Merge(message);
-            ScrollToEnd();
+            FollowEnd();
             // Whoever replies has read everything before their reply.
             if (message.Sender.Id != _auth.Session?.User.Id)
                 AdvanceReadUpTo(message.Id);
@@ -502,7 +509,7 @@ namespace Mi_nU.Controls
             row = row with { ReplyTo = TakeReply() };
             _rows.Add(row);
             Relink(_rows.Count - 1);
-            ScrollToEnd();
+            ShowOwnMessage();
             await SendAsync(_chat, row);
         }
 
@@ -662,7 +669,7 @@ namespace Mi_nU.Controls
             row = row with { ReplyTo = TakeReply() };
             _rows.Add(row);
             Relink(_rows.Count - 1);
-            ScrollToEnd();
+            ShowOwnMessage();
             await SendFilesAsync(chat, row);
         }
 
@@ -704,7 +711,7 @@ namespace Mi_nU.Controls
             row = row with { ReplyTo = TakeReply() };
             _rows.Add(row);
             Relink(_rows.Count - 1);
-            ScrollToEnd();
+            ShowOwnMessage();
             await SendFilesAsync(chat, row);
         }
 
@@ -797,7 +804,7 @@ namespace Mi_nU.Controls
             row = row with { ReplyTo = TakeReply() };
             _rows.Add(row);
             Relink(_rows.Count - 1);
-            ScrollToEnd();
+            ShowOwnMessage();
             await SendFilesAsync(chat, row);
         }
 
@@ -954,7 +961,10 @@ namespace Mi_nU.Controls
                 foreach (var outgoing in files)
                     TryDelete(outgoing.LocalPath);
                 if (_chat?.Id == chat.Id)
+                {
                     Merge(sent);
+                    FollowEnd();
+                }
             }
             catch (Exception)
             {
@@ -981,7 +991,10 @@ namespace Mi_nU.Controls
                 // Resending with the same id can't duplicate a message that did get through.
                 var sent = await _hub.SendAsync(chat.Id, row.Text, row.ClientMessageId, replyToId: row.ReplyTo?.Id);
                 if (_chat?.Id == chat.Id)
+                {
                     Merge(sent);
+                    FollowEnd();
+                }
             }
             catch (Exception)
             {
@@ -995,6 +1008,11 @@ namespace Mi_nU.Controls
             var existing = IndexOf(message.ClientMessageId);
             if (existing >= 0)
             {
+                // A message sent from here comes back twice, as the answer to sending and as an event. Replacing a row
+                // with its own copy changes nothing on screen, yet makes the list on Windows lose its place.
+                var current = _rows[existing];
+                if (current == row with { ShowDay = current.ShowDay, Continues = current.Continues })
+                    return;
                 _rows[existing] = row;
                 Relink(existing);
                 return;
@@ -1090,6 +1108,22 @@ namespace Mi_nU.Controls
         /// To the end of a chat just opened, and again as it settles: photos, voice and video messages measure themselves
         /// after they appear, and the end moves down meanwhile, so one scroll alone stops somewhere in the middle.
         /// </summary>
+        bool _atEnd = true;
+
+        /// <summary>A message came or changed: the chat follows it to the end if the user was there, and stays put if they were reading further up.</summary>
+        void FollowEnd()
+        {
+            if (_atEnd)
+                ScrollToEndSettled();
+        }
+
+        /// <summary>The user's own new message: always shown, wherever they were.</summary>
+        void ShowOwnMessage()
+        {
+            _atEnd = true;
+            ScrollToEndSettled();
+        }
+
         async void ScrollToEndSettled()
         {
             _settling?.Cancel();

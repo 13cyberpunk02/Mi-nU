@@ -101,7 +101,8 @@ function StartApp {
   Start-Sleep 4
   $script:hwnd = $script:proc.MainWindowHandle
   $script:win = $WA::RootElement.FindFirst($T::Children, (New-Object $PC($WA::ProcessIdProperty, $script:proc.Id)))
-  $script:win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200, 850)
+  # A window left maximized refuses a size; the checks then run at whatever size it has.
+  try { $script:win.GetCurrentPattern([System.Windows.Automation.TransformPattern]::Pattern).Resize(1200, 850) } catch { }
   [W.U]::SetForegroundWindow([IntPtr]$script:hwnd) | Out-Null
 }
 
