@@ -10,6 +10,13 @@ namespace Mi_nU
         readonly CallService _calls;
         readonly ChatApi _api;
 
+        /// <summary>Every page has the status bar in the colour of its own top, see <see cref="Themes.ThemeManager.MatchStatusBar"/>.</summary>
+        protected override void OnNavigated(ShellNavigatedEventArgs args)
+        {
+            base.OnNavigated(args);
+            Themes.ThemeManager.MatchStatusBar(CurrentPage);
+        }
+
         public AppShell(AuthService auth, ChatHubClient hub, CallService calls, ChatApi api)
         {
             InitializeComponent();

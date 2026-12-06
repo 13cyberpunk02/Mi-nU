@@ -12,8 +12,8 @@ namespace Mi_nU
         protected override void OnCreate(Bundle? savedInstanceState)
         {
             base.OnCreate(savedInstanceState);
-            // The theme is applied before this activity exists, so the status bar icons are set again once it does.
-            Themes.ThemeManager.UseStatusBarIcons(Microsoft.Maui.Controls.Application.Current?.RequestedTheme == Microsoft.Maui.ApplicationModel.AppTheme.Dark);
+            // The theme is applied before this activity exists, so the status bar is matched again once it does.
+            Themes.ThemeManager.MatchStatusBar();
             OnTapped(Intent);
         }
 

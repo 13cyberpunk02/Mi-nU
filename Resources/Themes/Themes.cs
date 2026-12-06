@@ -25,15 +25,43 @@ namespace Mi_nU.Themes
             var dark = app.RequestedTheme == AppTheme.Dark;
             _current = dark ? new DarkTheme() : new LightTheme();
             merged.Add(_current);
-            UseStatusBarIcons(dark);
+            MatchStatusBar();
         }
 
-        /// <summary>Android draws the status bar over the app: its icons must be dark on a light page and light on a dark one.</summary>
-        public static void UseStatusBarIcons(bool darkTheme)
+        /// <summary>
+        /// The colour along the top of a page, which the status bar above it takes: its navigation bar when it shows one,
+        /// otherwise its own background.
+        /// </summary>
+        static Color? TopOf(Page? page)
+        {
+            if (page is null)
+                return null;
+            if (Shell.GetNavBarIsVisible(page))
+                return Application.Current?.Resources.TryGetValue("Surface", out var surface) == true ? surface as Color : null;
+            return page.BackgroundColor;
+        }
+
+        /// <summary>
+        /// Gives the status bar the colour of the top of the page on screen, so the two read as one, on every page:
+        /// painted on Android up to 14, and laid beneath it on 15 and later, where the app draws behind a transparent bar.
+        /// Its icons are dark over a light colour and light over a dark one.
+        /// </summary>
+        public static void MatchStatusBar(Page? page = null)
         {
 #if ANDROID
-            if (Platform.CurrentActivity?.Window is { } window && AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView) is { } insets)
-                insets.AppearanceLightStatusBars = !darkTheme;
+            if (Platform.CurrentActivity?.Window is not { } window)
+                return;
+            page ??= Shell.Current?.CurrentPage;
+            page = page?.Navigation.ModalStack.LastOrDefault() ?? page;
+            // A see-through page, such as the overlay of a sheet or dialog, leaves the status bar as the page beneath had it.
+            if (TopOf(page) is not { Alpha: > 0.99f } top)
+                return;
+            var color = Microsoft.Maui.Platform.ColorExtensions.ToPlatform(top);
+            if (!OperatingSystem.IsAndroidVersionAtLeast(35))
+                window.SetStatusBarColor(color);
+            window.DecorView.SetBackgroundColor(color);
+            if (AndroidX.Core.View.WindowCompat.GetInsetsController(window, window.DecorView) is { } insets)
+                insets.AppearanceLightStatusBars = top.GetLuminosity() > 0.5;
 #endif
         }
     }

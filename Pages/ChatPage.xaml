@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:Mi_nU.Controls"
              x:Class="Mi_nU.Pages.ChatPage"
-             BackgroundColor="{DynamicResource ChatBackground}"
+             BackgroundColor="{DynamicResource Surface}"
              Shell.NavBarIsVisible="False"
              SafeAreaEdges="All">
 

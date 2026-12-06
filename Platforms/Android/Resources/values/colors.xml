@@ -4,4 +4,6 @@
     <color name="colorPrimary">#0F6E66</color>
     <color name="colorPrimaryDark">#0B5A53</color>
     <color name="colorAccent">#0F6E66</color>
+    <!-- Surface of LightTheme.xaml: the top bar of pages, and the strip behind the status bar above it. -->
+    <color name="minu_bar">#FFFFFF</color>
 </resources>

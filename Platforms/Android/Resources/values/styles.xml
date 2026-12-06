@@ -2,4 +2,13 @@
 <resources>
     <!-- The launch theme: MAUI's, with the logo drawing itself where Android can animate it (values-v31). -->
     <style name="MinU.SplashTheme" parent="Maui.SplashTheme" />
+
+    <!--
+        MAUI's own style of the bar that holds a page's title, replaced: it fills with colorPrimary, the accent, and on
+        Android 15+ that bar reaches up behind the status bar, so pages with a title had a teal strip over a white or dark
+        title. In the colour of the title bar itself, the status bar, the bar and the page read as one.
+    -->
+    <style name="MauiAppBarLayout" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:background">@color/minu_bar</item>
+    </style>
 </resources>
