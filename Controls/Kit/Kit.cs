@@ -104,8 +104,24 @@ namespace Mi_nU.Controls.Kit
         }
     }
 
+    /// <summary>
+    /// A popup of the kit, closed once: a double click, or a tap while it is already closing, changes nothing.
+    /// </summary>
+    abstract class KitPopup<T> : Popup<T>
+    {
+        bool _finished;
+
+        protected async Task FinishAsync(T result)
+        {
+            if (_finished)
+                return;
+            _finished = true;
+            await CloseAsync(result);
+        }
+    }
+
     /// <summary>The choices of <see cref="Kit.SheetAsync"/>.</summary>
-    sealed class SheetPopup : Popup<string?>
+    sealed class SheetPopup : KitPopup<string?>
     {
         public SheetPopup(string? title, IReadOnlyList<SheetItem> items, IReadOnlyList<string>? reactions, string? myReaction)
         {
@@ -137,7 +153,7 @@ namespace Mi_nU.Controls.Kit
                     button.SetDynamicResource(Button.BackgroundColorProperty, mine ? "AccentSoft" : "Pill");
                     button.SetDynamicResource(Button.BorderColorProperty, "Accent");
                     SemanticProperties.SetDescription(button, mine ? $"Убрать реакцию {emoji}" : $"Реакция {emoji}");
-                    button.Clicked += async (_, _) => await CloseAsync(Kit.ReactionKey + emoji);
+                    button.Clicked += async (_, _) => await FinishAsync(Kit.ReactionKey + emoji);
                     row.Children.Add(button);
                 }
                 stack.Children.Add(row);
@@ -153,14 +169,14 @@ namespace Mi_nU.Controls.Kit
                 line.Add(Kit.Text(item.Text, 16, "InterMedium", color), 1);
                 if (item.Checked)
                     line.Add(Kit.Icon(Themes.Icons.Check, "AccentText"), 2);
-                stack.Children.Add(Kit.TapRow(line, async () => await CloseAsync(item.Key), $"Sheet_{item.Key}",
+                stack.Children.Add(Kit.TapRow(line, async () => await FinishAsync(item.Key), $"Sheet_{item.Key}",
                     item.Checked ? $"{item.Text}, выбрано" : item.Text));
             }
 
             stack.Children.Add(Divider());
             var cancel = Kit.Text("Отмена", 16, "InterMedium", "TextMuted");
             cancel.HorizontalOptions = LayoutOptions.Center;
-            stack.Children.Add(Kit.TapRow(cancel, async () => await CloseAsync(null), "SheetCancel", "Отмена"));
+            stack.Children.Add(Kit.TapRow(cancel, async () => await FinishAsync(null), "SheetCancel", "Отмена"));
             Content = new ScrollView { Content = stack, MaximumHeightRequest = 560 };
         }
 
@@ -173,7 +189,7 @@ namespace Mi_nU.Controls.Kit
     }
 
     /// <summary>A question with an answer to confirm, or with <c>cancel</c> null a notice to acknowledge.</summary>
-    sealed class ConfirmPopup : Popup<bool>
+    sealed class ConfirmPopup : KitPopup<bool>
     {
         public ConfirmPopup(string title, string message, string confirm, bool destructive, string? cancel)
         {
@@ -186,13 +202,13 @@ namespace Mi_nU.Controls.Kit
             var accept = new Button { Text = confirm, AutomationId = "DialogConfirm", Padding = new Thickness(18, 0), MinimumWidthRequest = 96 };
             if (destructive)
                 accept.SetDynamicResource(Button.BackgroundColorProperty, "Danger");
-            accept.Clicked += async (_, _) => await CloseAsync(true);
+            accept.Clicked += async (_, _) => await FinishAsync(true);
             var buttons = new HorizontalStackLayout { Spacing = 8, HorizontalOptions = LayoutOptions.End, Margin = new Thickness(0, 12, 0, 0) };
             if (cancel is not null)
             {
                 var back = new Button { Text = cancel, AutomationId = "DialogCancel", Padding = new Thickness(18, 0) };
                 back.Style = Application.Current?.Resources.TryGetValue("GhostButton", out var ghost) == true ? (Style)ghost : null;
-                back.Clicked += async (_, _) => await CloseAsync(false);
+                back.Clicked += async (_, _) => await FinishAsync(false);
                 buttons.Children.Add(back);
             }
             buttons.Children.Add(accept);
@@ -201,7 +217,7 @@ namespace Mi_nU.Controls.Kit
     }
 
     /// <summary>The user's chats, with a search over their names, for <see cref="Kit.PickChatAsync"/>.</summary>
-    sealed class ChatPickerPopup : Popup<ChatDto?>
+    sealed class ChatPickerPopup : KitPopup<ChatDto?>
     {
         public ChatPickerPopup(string title, IReadOnlyList<ChatDto> chats, Guid viewer)
         {
@@ -215,7 +231,7 @@ namespace Mi_nU.Controls.Kit
                     var line = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star)], ColumnSpacing = 12, Padding = new Thickness(0, 8) };
                     line.Add(new Avatar { Name = row.Title, Seed = row.Seed, PictureId = row.PictureId, Size = 40 }, 0);
                     line.Add(Kit.Text(row.Title, 16, "InterMedium"), 1);
-                    list.Children.Add(Kit.TapRow(line, async () => await CloseAsync(row.Chat), "ChatPickItem", row.Title));
+                    list.Children.Add(Kit.TapRow(line, async () => await FinishAsync(row.Chat), "ChatPickItem", row.Title));
                 }
                 if (list.Children.Count == 0)
                     list.Children.Add(new EmptyState

@@ -21,7 +21,7 @@
         <Border Grid.Row="2" Style="{StaticResource FilledField}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <Label Text="{x:Static themes:Icons.Search}" Style="{StaticResource Icon}" FontSize="20" />
-                <Entry Grid.Column="1" x:Name="SearchEntry" AutomationId="NewGroupSearch" Placeholder="Добавить участников"
+                <Entry Grid.Column="1" AutomationId="NewGroupSearch" Placeholder="Добавить участников"
                        IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnSearchChanged" />
             </Grid>
         </Border>

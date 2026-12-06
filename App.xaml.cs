@@ -1,4 +1,3 @@
-﻿using Microsoft.Extensions.DependencyInjection;
 using Mi_nU.Services;
 
 namespace Mi_nU
@@ -18,6 +17,7 @@ namespace Mi_nU
             _shell = shell;
             _activity = activity;
             _notifications = notifications;
+            _ = presence;
             notifications.Start();
         }
 

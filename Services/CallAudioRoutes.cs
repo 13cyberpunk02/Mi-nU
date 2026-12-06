@@ -60,7 +60,7 @@ namespace Mi_nU.Services
 #elif WINDOWS
             if (factory is null)
                 return [];
-            return [new AudioOutput(SystemDefault, "Как в системе"), .. factory.AudioOutputs.Select(device => new AudioOutput(device.Name, device.Name))];
+            return (List<AudioOutput>)[new AudioOutput(SystemDefault, "Как в системе"), .. factory.AudioOutputs.Select(device => new AudioOutput(device.Name, device.Name))];
 #else
             return [];
 #endif

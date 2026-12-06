@@ -12,7 +12,7 @@
         <Border Style="{StaticResource FilledField}">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                 <Label Text="{x:Static themes:Icons.Search}" Style="{StaticResource Icon}" FontSize="20" />
-                <Entry Grid.Column="1" x:Name="SearchEntry" AutomationId="NewChatSearch" Placeholder="Логин или имя"
+                <Entry Grid.Column="1" AutomationId="NewChatSearch" Placeholder="Логин или имя"
                        IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnSearchChanged" />
             </Grid>
         </Border>

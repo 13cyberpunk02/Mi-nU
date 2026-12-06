@@ -16,7 +16,9 @@ namespace Mi_nU.Services
     public class PushNotifications(AuthService auth, ChatApi api)
     {
         const string TokenKey = "push_token";
+#if ANDROID
         const string Platform = "android";
+#endif
 
         static PushAction? _pending;
 

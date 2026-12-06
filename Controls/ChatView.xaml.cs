@@ -656,7 +656,7 @@ namespace Mi_nU.Controls
             const string type = "video/mp4";
             var row = new MessageRow(null, Guid.NewGuid(), "", _auth.Session?.User.DisplayName ?? "", false, true, DateTimeOffset.UtcNow, MessageState.Sending)
             {
-                Attachments = [new AttachmentItem(new FileDto(Guid.Empty, name, type, bytes.Length, DurationSeconds: video.Seconds), video.Path)],
+                Attachments = (List<AttachmentItem>)[new AttachmentItem(new FileDto(Guid.Empty, name, type, bytes.Length, DurationSeconds: video.Seconds), video.Path)],
             };
             _outgoing[row.ClientMessageId] = [new OutgoingFile(bytes, name, type, null, video.Path, video.Seconds)];
             row = row with { ReplyTo = TakeReply() };
@@ -698,7 +698,7 @@ namespace Mi_nU.Controls
             const string type = "audio/mp4";
             var row = new MessageRow(null, Guid.NewGuid(), "", _auth.Session?.User.DisplayName ?? "", false, true, DateTimeOffset.UtcNow, MessageState.Sending)
             {
-                Attachments = [new AttachmentItem(new FileDto(Guid.Empty, name, type, bytes.Length, DurationSeconds: voice.Seconds, Waveform: waveform), voice.Path)],
+                Attachments = (List<AttachmentItem>)[new AttachmentItem(new FileDto(Guid.Empty, name, type, bytes.Length, DurationSeconds: voice.Seconds, Waveform: waveform), voice.Path)],
             };
             _outgoing[row.ClientMessageId] = [new OutgoingFile(bytes, name, type, null, voice.Path, voice.Seconds, waveform)];
             row = row with { ReplyTo = TakeReply() };

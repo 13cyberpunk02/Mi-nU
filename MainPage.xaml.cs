@@ -137,7 +137,7 @@ namespace Mi_nU
             // The unread count and last message stay this user's own.
             var chat = _chats[index].Chat with { Title = update.Title, Members = update.Members, OwnerId = update.OwnerId };
             _chats[index] = Row(chat);
-            _desktop.Remember([chat]);
+            _desktop.Remember((ChatDto[])[chat]);
             if (Detail.ChatId == chat.Id)
                 Detail.Update(chat);
             ApplySearch();

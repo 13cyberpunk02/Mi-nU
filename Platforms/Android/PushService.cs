@@ -163,6 +163,7 @@ namespace Mi_nU.Droid
                 .PutExtra(ExtraAction, ActionOpenChat)
                 .PutExtra(ExtraChatId, chatId.ToString()));
 
+#pragma warning disable CS8602 // The AndroidX binding marks each builder call nullable; each returns the builder itself.
             var notification = new NotificationCompat.Builder(context, MessagesChannel)
                 .SetSmallIcon(Resource.Drawable.ic_notification)
                 .SetContentTitle(string.IsNullOrEmpty(group) ? sender : $"{sender} · {group}")
@@ -172,6 +173,7 @@ namespace Mi_nU.Droid
                 .SetAutoCancel(true)
                 .SetContentIntent(open)!
                 .Build()!;
+#pragma warning restore CS8602
             Notify(context, chatId.GetHashCode(), notification);
         }
 
@@ -197,6 +199,7 @@ namespace Mi_nU.Droid
                 new Intent(context, typeof(DeclineCallReceiver)).PutExtra(ExtraCallId, callId.ToString()),
                 PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
 
+#pragma warning disable CS8602 // The AndroidX binding marks each builder call nullable; each returns the builder itself.
             var notification = new NotificationCompat.Builder(context, CallsChannel)
                 .SetSmallIcon(Resource.Drawable.ic_notification)
                 .SetContentTitle(caller)
@@ -212,6 +215,7 @@ namespace Mi_nU.Droid
                 .AddAction(0, "Ответить", answer)
                 .SetTimeoutAfter((long)RingTime.TotalMilliseconds)!
                 .Build()!;
+#pragma warning restore CS8602
             // Rings until answered, declined or timed out, not just once.
             notification.Flags |= NotificationFlags.Insistent;
             Notify(context, id, notification);

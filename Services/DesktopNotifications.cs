@@ -13,14 +13,21 @@ namespace Mi_nU.Services
     /// </summary>
     public class DesktopNotifications
     {
+#if WINDOWS
         const string CallsGroup = "calls";
+        bool _registered;
+
+        bool Registered => _registered;
+#else
+        // Only Windows shows these; elsewhere nothing is ever registered.
+        static bool Registered => false;
+#endif
 
         readonly AuthService _auth;
         readonly CallService _calls;
         readonly AppActivity _activity;
         readonly Dictionary<Guid, ChatDto> _chats = [];
         Guid? _ringing;
-        bool _registered;
 
         public DesktopNotifications(AuthService auth, ChatHubClient hub, CallService calls, AppActivity activity)
         {
@@ -78,7 +85,7 @@ namespace Mi_nU.Services
 
         void OnMessage(MessageDto message)
         {
-            if (WindowActive || !_registered || message.Sender.Id == _auth.Session?.User.Id)
+            if (WindowActive || !Registered || message.Sender.Id == _auth.Session?.User.Id)
                 return;
             // An answered call needs no reminder; one nobody answered is a missed call.
             if (message.Call is { DurationSeconds: not null })
@@ -104,7 +111,7 @@ namespace Mi_nU.Services
         // Read here or on the phone: the chat's notification has nothing new to say any more.
         void OnChatRead(ReadReceipt receipt)
         {
-            if (receipt.UserId != _auth.Session?.User.Id || !_registered)
+            if (receipt.UserId != _auth.Session?.User.Id || !Registered)
                 return;
 #if WINDOWS
             _ = AppNotificationManager.Default.RemoveByTagAsync(receipt.ChatId.ToString());
@@ -113,7 +120,7 @@ namespace Mi_nU.Services
 
         void OnIncomingCall()
         {
-            if (WindowActive || !_registered || _calls.Invite is not { } invite)
+            if (WindowActive || !Registered || _calls.Invite is not { } invite)
                 return;
 
             _ringing = invite.CallId;
@@ -145,6 +152,8 @@ namespace Mi_nU.Services
 #endif
         }
 
+#if WINDOWS
+        // A tap on a notification: only Windows shows them.
         void OnInvoked(IDictionary<string, string> arguments)
         {
             BringWindowToFront();
@@ -172,7 +181,6 @@ namespace Mi_nU.Services
 
         static void BringWindowToFront()
         {
-#if WINDOWS
             if (Application.Current?.Windows.FirstOrDefault()?.Handler?.PlatformView is Microsoft.UI.Xaml.Window window)
             {
                 // A minimized window has to be restored first, or activating it changes nothing on screen.
@@ -180,7 +188,7 @@ namespace Mi_nU.Services
                     presenter.Restore();
                 window.Activate();
             }
-#endif
         }
+#endif
     }
 }

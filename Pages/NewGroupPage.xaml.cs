@@ -93,7 +93,7 @@ namespace Mi_nU.Pages
             CreateButton.IsEnabled = false;
             try
             {
-                var chat = await _api.CreateGroupChatAsync(title, [.. _selected.Keys]);
+                var chat = await _api.CreateGroupChatAsync(title, (List<Guid>)[.. _selected.Keys]);
                 await Shell.Current.GoToAsync("..");
                 if (MainPage.Current is { } main)
                     await main.OpenChatAsync(chat);
@@ -119,7 +119,7 @@ namespace Mi_nU.Pages
             CreateButton.IsEnabled = false;
             try
             {
-                var updated = await _api.AddMembersAsync(group.Id, [.. _selected.Keys]);
+                var updated = await _api.AddMembersAsync(group.Id, (List<Guid>)[.. _selected.Keys]);
                 // Straight into the list, which the group page reads on its way back; the server's event may come later.
                 MainPage.Current?.ApplyUpdate(updated);
                 await Shell.Current.GoToAsync("..");
