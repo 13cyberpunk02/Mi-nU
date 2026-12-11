@@ -1067,7 +1067,9 @@ namespace Mi_nU.Controls
                 Read = mine && message.Id <= _readUpTo,
                 Call = message.Kind == MessageKind.Call ? message.Call : null,
                 IsSystem = message.Kind == MessageKind.System,
-                Attachments = message.Attachments?.Select(file => new AttachmentItem(file)).ToList(),
+                Attachments = message.Attachments?
+                    .Select(file => new AttachmentItem(file) { TrackPlayed = !mine && (file.IsVoice || file.IsVideoNote) && message.SentAt >= PlayedMedia.Since })
+                    .ToList(),
                 ReplyTo = message.ReplyTo,
                 Edited = message.EditedAt is not null,
                 ForwardedFrom = message.ForwardedFrom,

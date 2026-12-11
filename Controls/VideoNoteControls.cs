@@ -26,20 +26,35 @@ namespace Mi_nU.Controls
         /// <summary>Played to the end, or couldn't play; back at the start.</summary>
         public event EventHandler? Ended;
 
+        /// <summary>Playing with sound, from the start: the person tapped it.</summary>
         public bool IsPlaying { get; private set; }
+
+        /// <summary>Going round silently, over and over, while it is on screen; <see cref="Ended"/> never fires for it.</summary>
+        public bool IsPreviewing { get; private set; }
 
         /// <summary>How far it has played; zero before it starts.</summary>
         public TimeSpan Position => (Handler as IVideoSurfaceHandler)?.Position ?? TimeSpan.Zero;
 
+        /// <summary>From the start, with sound, once.</summary>
         public void Play()
         {
             IsPlaying = true;
+            IsPreviewing = false;
             Handler?.Invoke(nameof(Play));
+        }
+
+        /// <summary>Without sound, round and round, from wherever it is.</summary>
+        public void Preview()
+        {
+            IsPlaying = false;
+            IsPreviewing = true;
+            Handler?.Invoke(nameof(Preview));
         }
 
         public void Pause()
         {
             IsPlaying = false;
+            IsPreviewing = false;
             Handler?.Invoke(nameof(Pause));
         }
 
@@ -47,12 +62,14 @@ namespace Mi_nU.Controls
         public void Stop()
         {
             IsPlaying = false;
+            IsPreviewing = false;
             Handler?.Invoke(nameof(Stop));
         }
 
         internal void OnEnded()
         {
             IsPlaying = false;
+            IsPreviewing = false;
             Ended?.Invoke(this, EventArgs.Empty);
         }
     }

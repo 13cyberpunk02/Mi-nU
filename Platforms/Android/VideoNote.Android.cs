@@ -114,7 +114,8 @@ namespace Mi_nU.Controls
 
         public static readonly CommandMapper<VideoSurface, VideoSurfaceHandler> Commands = new(ViewCommandMapper)
         {
-            [nameof(VideoSurface.Play)] = (handler, _, _) => handler.Play(),
+            [nameof(VideoSurface.Play)] = (handler, _, _) => handler.Apply(),
+            [nameof(VideoSurface.Preview)] = (handler, _, _) => handler.Apply(),
             [nameof(VideoSurface.Pause)] = (handler, _, _) => handler._player?.Pause(),
             [nameof(VideoSurface.Stop)] = (handler, _, _) => handler.Rewind(),
         };
@@ -122,7 +123,6 @@ namespace Mi_nU.Controls
         MediaPlayer? _player;
         Surface? _surface;
         bool _prepared;
-        bool _playWhenReady;
 
         public VideoSurfaceHandler() : base(Mapper, Commands)
         {
@@ -166,11 +166,7 @@ namespace Mi_nU.Controls
             {
                 _prepared = true;
                 Fill(player.VideoWidth, player.VideoHeight);
-                if (_playWhenReady)
-                    player.Start();
-                else
-                    // Draws the first frame, so the circle shows the person rather than black.
-                    ToFirstFrame(player);
+                Apply();
             };
             player.Completion += (_, _) => Ended();
             player.Error += (_, e) =>
@@ -190,26 +186,43 @@ namespace Mi_nU.Controls
             }
         }
 
-        void Play()
+        /// <summary>
+        /// Does what the control asks, once the video is ready: with sound from the start, silently round and round, or
+        /// still on the first frame, so the circle shows the person rather than black.
+        /// </summary>
+        void Apply()
         {
-            _playWhenReady = true;
-            if (_prepared)
-                _player?.Start();
+            if (!_prepared || _player is not { } player || VirtualView is not { } view)
+                return;
+            if (view.IsPlaying)
+            {
+                player.SetVolume(1, 1);
+                player.Looping = false;
+                player.SeekTo(0);
+                player.Start();
+            }
+            else if (view.IsPreviewing)
+            {
+                player.SetVolume(0, 0);
+                player.Looping = true;
+                player.Start();
+            }
+            else
+                ToFirstFrame(player);
         }
 
         void Rewind()
         {
-            _playWhenReady = false;
             if (_prepared && _player is { } player)
             {
                 player.Pause();
+                player.Looping = false;
                 ToFirstFrame(player);
             }
         }
 
         void Ended()
         {
-            _playWhenReady = false;
             if (_prepared)
                 ToFirstFrame(_player);
             VirtualView?.OnEnded();

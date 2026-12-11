@@ -11,6 +11,14 @@ namespace Mi_nU.Controls
     {
         /// <summary>Set in a bubble of photos only: the photo takes this width, edge to edge, without corners of its own.</summary>
         public double? FitWidth { get; init; }
+
+        /// <summary>
+        /// Someone else's voice or video message, newer than <see cref="PlayedMedia.Since"/>: it shows a dot until it has
+        /// been played here.
+        /// </summary>
+        public bool TrackPlayed { get; init; }
+
+        public bool Unplayed => TrackPlayed && !PlayedMedia.Has(File.Id);
     }
 
     /// <summary>A photo in its proportions, loaded from the device or storage, or for other files a line with the name.</summary>
@@ -87,21 +95,34 @@ namespace Mi_nU.Controls
                 Children =
                 {
                     button,
-                    new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _voiceWave, _voiceTime } }.Column(1),
+                    new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _voiceWave, new HorizontalStackLayout { Spacing = 6, Children = { _voiceTime, _voiceDot } } } }.Column(1),
                 },
             };
             Loaded += (_, _) =>
             {
                 Player.Changed += ShowPlayback;
                 MediaFocus.Taken += OnMediaTaken;
+                _window = Window;
+                if (_window is not null)
+                {
+                    _window.Stopped += OnWindowStopped;
+                    _window.Resumed += OnWindowResumed;
+                }
+                PreviewNote();
             };
             Unloaded += (_, _) =>
             {
                 Player.Changed -= ShowPlayback;
                 MediaFocus.Taken -= OnMediaTaken;
+                if (_window is not null)
+                {
+                    _window.Stopped -= OnWindowStopped;
+                    _window.Resumed -= OnWindowResumed;
+                    _window = null;
+                }
                 // Off screen, it stops rather than plays on unseen.
-                if (_noteSurface.IsPlaying)
-                    StopNote();
+                HaltNote();
+                ShowNote();
             };
 
             // A round video message: the video in its circle, a ring that fills as it plays, a play mark while it
@@ -139,12 +160,14 @@ namespace Mi_nU.Controls
                 Children =
                 {
                     new Grid { WidthRequest = NoteSize + 10, HeightRequest = NoteSize + 10, Children = { circle, _noteRing, playMark } },
-                    _noteTime,
+                    new HorizontalStackLayout { Spacing = 0, Children = { _noteTime, _noteDot } },
                 },
             };
             _noteSurface.Ended += (_, _) => StopNote();
 
-            GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(async () => await OpenAsync()) });
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, e) => await OpenAsync(e);
+            GestureRecognizers.Add(tap);
         }
 
         const double NoteSize = 220;
@@ -175,6 +198,7 @@ namespace Mi_nU.Controls
             var playing = _noteSurface.IsPlaying;
             var position = _noteSurface.Position;
             _notePlayMark.IsVisible = !playing;
+            _noteDot.IsVisible = item.Unplayed;
             _noteRing.Progress = playing && length > 0 ? position.TotalSeconds / length : 0;
             _noteTime.Text = playing ? Formatting.Duration((int)position.TotalSeconds) : Formatting.Duration(length);
             var description = $"Видеосообщение, {Formatting.Duration(length)}" + (playing ? ", играет" : ", нажмите, чтобы посмотреть");
@@ -182,11 +206,47 @@ namespace Mi_nU.Controls
                 SemanticProperties.SetDescription(this, description);
         }
 
+        /// <summary>Played with sound to the end, or stopped: it goes back to going round silently.</summary>
         void StopNote()
         {
-            _noteSurface.Stop();
-            _noteTicker?.Stop();
+            HaltNote();
+            PreviewNote();
             ShowNote();
+        }
+
+        /// <summary>Still on its first frame, silent: off screen, in a reused row, or with the app in the background.</summary>
+        void HaltNote()
+        {
+            if (_noteSurface.IsPlaying || _noteSurface.IsPreviewing)
+                _noteSurface.Stop();
+            _noteTicker?.Stop();
+        }
+
+        /// <summary>
+        /// A video message on screen goes round without sound, as in Telegram, so the chat shows people rather than
+        /// still pictures; a tap plays it with sound from the start.
+        /// </summary>
+        void PreviewNote()
+        {
+            if (Item is { File.IsVideoNote: true } && IsLoaded && _foreground && _noteSurface.Path is not null
+                && !_noteSurface.IsPlaying && !_noteSurface.IsPreviewing)
+                _noteSurface.Preview();
+        }
+
+        bool _foreground = true;
+        Window? _window;
+
+        void OnWindowStopped(object? sender, EventArgs e)
+        {
+            _foreground = false;
+            if (_noteSurface.IsPreviewing)
+                HaltNote();
+        }
+
+        void OnWindowResumed(object? sender, EventArgs e)
+        {
+            _foreground = true;
+            PreviewNote();
         }
 
         /// <summary>Plays with sound from the start, or stops; the first time, the video is fetched and kept like any file.</summary>
@@ -220,6 +280,7 @@ namespace Mi_nU.Controls
                     return;
             }
             MediaFocus.Take(this);
+            PlayedMedia.Mark(item.File.Id);
             _noteSurface.Play();
             if (_noteTicker is null)
             {
@@ -238,7 +299,10 @@ namespace Mi_nU.Controls
             {
                 var path = await Cache.GetAsync(item.File);
                 if (!cancel.IsCancellationRequested && _noteSurface.Path is null)
+                {
                     _noteSurface.Path = path;
+                    PreviewNote();
+                }
             }
             catch (ApiException)
             {
@@ -254,6 +318,25 @@ namespace Mi_nU.Controls
         };
         readonly WaveformView _voiceWave = new();
         readonly Label _voiceTime = new() { FontSize = 12, AutomationId = "VoiceTime" };
+        readonly Border _voiceDot = UnplayedDot();
+        readonly Border _noteDot = UnplayedDot();
+
+        /// <summary>The accent dot by the length of someone else's voice or video message not yet played here, as in Telegram.</summary>
+        static Border UnplayedDot()
+        {
+            var dot = new Border
+            {
+                WidthRequest = 7,
+                HeightRequest = 7,
+                StrokeThickness = 0,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
+                VerticalOptions = LayoutOptions.Center,
+                IsVisible = false,
+                AutomationId = "Unplayed",
+            };
+            dot.SetDynamicResource(BackgroundColorProperty, "Accent");
+            return dot;
+        }
 
         static VoicePlayer Player => IPlatformApplication.Current!.Services.GetRequiredService<VoicePlayer>();
 
@@ -277,12 +360,14 @@ namespace Mi_nU.Controls
                 _voiceIcon.Text = Themes.Icons.Play;
                 _voiceWave.Progress = 0;
                 _voiceTime.Text = Formatting.Duration(length);
+                _voiceDot.IsVisible = item.Unplayed;
                 return;
             }
             var position = Player.Position;
             _voiceIcon.Text = Player.IsPlaying ? Themes.Icons.Pause : Themes.Icons.Play;
             _voiceWave.Progress = length > 0 ? position.TotalSeconds / length : 0;
             _voiceTime.Text = Formatting.Duration((int)position.TotalSeconds);
+            _voiceDot.IsVisible = item.Unplayed;
         }
 
         public AttachmentItem? Item
@@ -299,8 +384,7 @@ namespace Mi_nU.Controls
             _loading?.Cancel();
             _loading = null;
             _image.Source = null;
-            if (_noteSurface.IsPlaying)
-                StopNote();
+            HaltNote();
             _noteSurface.Path = null;
             if (item is null)
                 return;
@@ -310,7 +394,10 @@ namespace Mi_nU.Controls
                 Content = _note;
                 ShowNote();
                 if (item.LocalPath is { } localVideo)
+                {
                     _noteSurface.Path = localVideo;
+                    PreviewNote();
+                }
                 else
                 {
                     var loadingNote = _loading = new CancellationTokenSource();
@@ -380,12 +467,12 @@ namespace Mi_nU.Controls
         /// <summary>A photo is opening or open: further taps, such as the rest of a double click, change nothing.</summary>
         static bool _opening;
 
-        async Task OpenAsync()
+        async Task OpenAsync(TappedEventArgs tap)
         {
             TapGuard.Mark();
             if (Item is { File.IsVoice: true } voice)
             {
-                await PlayAsync(voice);
+                await PlayAsync(voice, WaveFraction(tap));
                 return;
             }
             if (Item is { File.IsVideoNote: true } note)
@@ -429,8 +516,26 @@ namespace Mi_nU.Controls
 
         bool _fetching;
 
-        /// <summary>Plays, pauses or resumes; the first time, the recording is fetched and kept like any file.</summary>
-        async Task PlayAsync(AttachmentItem item)
+        /// <summary>
+        /// Where along the waveform a tap landed, 0 to 1, as in Telegram: playing goes from there. Null for a tap
+        /// anywhere else on the message, which plays or pauses. The band is a little taller than the bars, for a finger.
+        /// </summary>
+        double? WaveFraction(TappedEventArgs tap)
+        {
+            var width = _voiceWave.Width;
+            if (width <= 0 || tap.GetPosition(_voiceWave) is not { } point)
+                return null;
+            const double Slack = 10;
+            if (point.X < 0 || point.X > width || point.Y < -Slack || point.Y > _voiceWave.Height + Slack)
+                return null;
+            return point.X / width;
+        }
+
+        /// <summary>
+        /// Plays, pauses or resumes; with <paramref name="at"/>, plays from that point instead. The first time, the
+        /// recording is fetched and kept like any file.
+        /// </summary>
+        async Task PlayAsync(AttachmentItem item, double? at)
         {
             if (_fetching || VoiceKey(item) is not { } key)
                 return;
@@ -445,7 +550,11 @@ namespace Mi_nU.Controls
                     _voiceTime.Text = "…";
                     path = await Cache.GetAsync(item.File);
                 }
-                await Player.ToggleAsync(key, path);
+                PlayedMedia.Mark(item.File.Id);
+                if (at is { } fraction)
+                    await Player.PlayAtAsync(key, path, fraction);
+                else
+                    await Player.ToggleAsync(key, path);
             }
             catch (ApiException)
             {

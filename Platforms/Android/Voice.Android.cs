@@ -56,7 +56,7 @@ namespace Mi_nU.Services
     {
         MediaPlayer? _player;
 
-        private partial Task PlayPlatformAsync(string path)
+        private partial Task PlayPlatformAsync(string path, double fraction)
         {
             var player = new MediaPlayer();
             try
@@ -74,6 +74,8 @@ namespace Mi_nU.Services
                 };
                 // A local file: preparing takes a moment, not a download.
                 player.Prepare();
+                if (fraction > 0)
+                    player.SeekTo((int)(fraction * player.Duration));
                 player.Start();
             }
             catch
@@ -83,6 +85,12 @@ namespace Mi_nU.Services
             }
             _player = player;
             return Task.CompletedTask;
+        }
+
+        private partial void SeekPlatform(double fraction)
+        {
+            if (_player is { } player)
+                player.SeekTo((int)(fraction * player.Duration));
         }
 
         private partial void PausePlatform() => _player?.Pause();

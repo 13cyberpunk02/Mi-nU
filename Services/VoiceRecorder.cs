@@ -203,21 +203,50 @@ namespace Mi_nU.Services
                 IsPlaying = !IsPlaying;
             }
             else
+                await StartAsync(key, path, 0);
+            Show();
+        }
+
+        /// <summary>
+        /// Plays <paramref name="key"/> from <paramref name="fraction"/> of its length, 0 to 1: a tap on the waveform.
+        /// The current message jumps there and plays on; another one starts there.
+        /// </summary>
+        public async Task PlayAtAsync(string key, string path, double fraction)
+        {
+            fraction = Math.Clamp(fraction, 0, 0.999);
+            if (Current == key)
             {
-                Stop();
-                Current = key;
-                try
+                SeekPlatform(fraction);
+                if (!IsPlaying)
                 {
-                    await PlayPlatformAsync(path);
+                    ResumePlatform();
+                    IsPlaying = true;
                 }
-                catch
-                {
-                    Current = null;
-                    Changed?.Invoke();
-                    throw;
-                }
-                IsPlaying = true;
             }
+            else
+                await StartAsync(key, path, fraction);
+            Show();
+        }
+
+        async Task StartAsync(string key, string path, double fraction)
+        {
+            Stop();
+            Current = key;
+            try
+            {
+                await PlayPlatformAsync(path, fraction);
+            }
+            catch
+            {
+                Current = null;
+                Changed?.Invoke();
+                throw;
+            }
+            IsPlaying = true;
+        }
+
+        void Show()
+        {
             if (IsPlaying)
                 Controls.MediaFocus.Take(this);
             Tick(IsPlaying);
@@ -254,7 +283,10 @@ namespace Mi_nU.Services
             _ticker.Start();
         }
 
-        private partial Task PlayPlatformAsync(string path);
+        /// <summary>Starts playing <paramref name="path"/> from <paramref name="fraction"/> of its length.</summary>
+        private partial Task PlayPlatformAsync(string path, double fraction);
+        /// <summary>Moves the current recording to <paramref name="fraction"/> of its length.</summary>
+        private partial void SeekPlatform(double fraction);
         private partial void PausePlatform();
         private partial void ResumePlatform();
         private partial void StopPlatform();

@@ -154,15 +154,31 @@ namespace Mi_nU.Services
     {
         MediaPlayer? _player;
 
-        private async partial Task PlayPlatformAsync(string path)
+        private async partial Task PlayPlatformAsync(string path, double fraction)
         {
             var file = await StorageFile.GetFileFromPathAsync(path);
             var player = new MediaPlayer { AutoPlay = false, AudioCategory = MediaPlayerAudioCategory.Speech };
             player.MediaEnded += (_, _) => OnEnded();
             player.MediaFailed += (_, _) => OnEnded();
+            // The length is known only once the file is open: the start is set then, before much has played.
+            if (fraction > 0)
+                player.MediaOpened += (sender, _) => Seek(sender, fraction);
             player.Source = MediaSource.CreateFromStorageFile(file);
             player.Play();
             _player = player;
+        }
+
+        static void Seek(MediaPlayer player, double fraction)
+        {
+            var session = player.PlaybackSession;
+            if (session.NaturalDuration > TimeSpan.Zero)
+                session.Position = session.NaturalDuration * fraction;
+        }
+
+        private partial void SeekPlatform(double fraction)
+        {
+            if (_player is { } player)
+                Seek(player, fraction);
         }
 
         private partial void PausePlatform() => _player?.Pause();

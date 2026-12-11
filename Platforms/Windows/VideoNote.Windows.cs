@@ -106,7 +106,8 @@ namespace Mi_nU.Controls
 
         public static readonly CommandMapper<VideoSurface, VideoSurfaceHandler> Commands = new(ViewCommandMapper)
         {
-            [nameof(VideoSurface.Play)] = (handler, _, _) => handler._player?.Play(),
+            [nameof(VideoSurface.Play)] = (handler, _, _) => handler.Play(),
+            [nameof(VideoSurface.Preview)] = (handler, _, _) => handler.Preview(),
             [nameof(VideoSurface.Pause)] = (handler, _, _) => handler._player?.Pause(),
             [nameof(VideoSurface.Stop)] = (handler, _, _) => handler.Rewind(),
         };
@@ -152,12 +153,35 @@ namespace Mi_nU.Controls
             if (opening != _opening || PlatformView is null)
                 return;
             var player = _player = new MediaPlayer { AutoPlay = false };
+            // Not a song for the system's media overlay and keyboard keys: a message playing in the chat.
+            player.CommandManager.IsEnabled = false;
             player.MediaEnded += (_, _) => PlatformView?.DispatcherQueue.TryEnqueue(Ended);
             player.MediaFailed += (_, _) => PlatformView?.DispatcherQueue.TryEnqueue(Ended);
             player.Source = MediaSource.CreateFromStorageFile(file);
             PlatformView.SetMediaPlayer(player);
             if (VirtualView.IsPlaying)
-                player.Play();
+                Play();
+            else if (VirtualView.IsPreviewing)
+                Preview();
+        }
+
+        void Play()
+        {
+            if (_player is not { } player)
+                return;
+            player.IsMuted = false;
+            player.IsLoopingEnabled = false;
+            player.PlaybackSession.Position = TimeSpan.Zero;
+            player.Play();
+        }
+
+        void Preview()
+        {
+            if (_player is not { } player)
+                return;
+            player.IsMuted = true;
+            player.IsLoopingEnabled = true;
+            player.Play();
         }
 
         void Rewind()
@@ -165,6 +189,8 @@ namespace Mi_nU.Controls
             if (_player is not { } player)
                 return;
             player.Pause();
+            player.IsMuted = false;
+            player.IsLoopingEnabled = false;
             player.PlaybackSession.Position = TimeSpan.Zero;
         }
 
